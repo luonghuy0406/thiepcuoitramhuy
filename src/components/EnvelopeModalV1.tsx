@@ -189,30 +189,26 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 bg-[#161010]/85 backdrop-blur-md flex flex-col items-center justify-center p-4 transition-opacity select-none"
+      className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 transition-opacity select-none"
     >
       {/* Decorative top title */}
       <div className="text-center mb-6 max-w-sm px-2">
         <div className="flex items-center justify-center gap-3 mb-1.5">
-          <span className="h-[1px] w-8 sm:w-12 bg-gradient-to-r from-transparent via-[#f3cb7c] to-[#e4ad57]" />
-          <p className="text-xs uppercase tracking-[0.35em] font-cinzel font-semibold text-[#f5d082] drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+          <span className="h-[1px] w-8 sm:w-12 bg-gradient-to-r from-transparent via-wedding-gold to-wedding-goldlight" />
+          <p className="text-xs font-serif-luxury font-medium text-wedding-goldlight drop-shadow-sm">
             Lễ Vu Quy
           </p>
-          <span className="h-[1px] w-8 sm:w-12 bg-gradient-to-l from-transparent via-[#f3cb7c] to-[#e4ad57]" />
+          <span className="h-[1px] w-8 sm:w-12 bg-gradient-to-l from-transparent via-wedding-gold to-wedding-goldlight" />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-serif-luxury font-medium tracking-wide text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)] mt-1 flex items-center justify-center gap-2">
-          <span className="bg-gradient-to-r from-[#ffffff] via-[#fff3db] to-[#fde5bd] bg-clip-text text-transparent">
-            Ngọc Trâm
-          </span>
-          <span className="text-[#f5d082] font-script text-2xl sm:text-3xl font-normal drop-shadow">
+        <h2 className="text-2xl sm:text-3xl font-serif-luxury font-medium text-white drop-shadow-md mt-1 flex items-center justify-center gap-2">
+          <span>Ngọc Trâm</span>
+          <span className="text-wedding-goldlight font-script text-2xl sm:text-3xl font-normal drop-shadow">
             &amp;
           </span>
-          <span className="bg-gradient-to-r from-[#fde5bd] via-[#fff3db] to-[#ffffff] bg-clip-text text-transparent">
-            Lương Huy
-          </span>
+          <span>Lương Huy</span>
         </h2>
         <div className="flex items-center justify-center gap-2 mt-1.5 opacity-90">
-          <span className="text-[11px] sm:text-xs font-cormorant tracking-[0.25em] text-[#f7e7ce] uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+          <span className="text-xs font-serif-luxury text-wedding-parchment drop-shadow-sm">
             15 . 12 . 2026
           </span>
         </div>
@@ -224,10 +220,10 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
         className="relative w-[340px] sm:w-[380px] h-[230px] sm:h-[250px] cursor-pointer group perspective-1000"
       >
         {/* Envelope Floating Shadow */}
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[85%] h-6 bg-black/50 rounded-full blur-md animate-shadow-scale pointer-events-none" />
+        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[85%] h-6 bg-black/50 rounded-full blur-md motion-safe:animate-shadow-scale pointer-events-none" />
 
         {/* Envelope Body */}
-        <div className="relative w-full h-full bg-[#752422] rounded-2xl shadow-2xl overflow-visible transition-transform duration-300">
+        <div className="relative w-full h-full bg-wedding-darkred rounded-2xl shadow-xl overflow-visible transition-transform duration-300">
           {/* Top Flap (Flips open upwards from top edge) */}
           <div
             ref={flapRef}
@@ -238,6 +234,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
             <svg
               viewBox="0 0 380 145"
               preserveAspectRatio="none"
+              aria-hidden="true"
               className="w-full h-full block drop-shadow-md rounded-t-2xl"
             >
               <defs>
@@ -247,7 +244,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
               </defs>
               <polygon
                 points="0,0 380,0 190,145"
-                fill="#b16964"
+                fill="var(--color-primary, #881337)"
                 clipPath="url(#flap-top-clip)"
               />
             </svg>
@@ -255,7 +252,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
             {/* Realistic Wax Seal Image from public/assets/envelope-wax-seal.png */}
             <div
               ref={sealRef}
-              className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] z-[30] pointer-events-auto filter drop-shadow-[0_8px_20px_rgba(0,0,0,0.55)] transition-transform duration-300 hover:scale-108 active:scale-95 cursor-pointer"
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] z-[30] pointer-events-auto filter drop-shadow-md motion-safe:transition-transform duration-300 motion-safe:hover:scale-105 active:scale-95 cursor-pointer"
             >
               <Image
                 src="/assets/envelope-wax-seal.png"
@@ -271,11 +268,11 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
           {/* Emerging Wedding Photo Card */}
           <div
             ref={letterRef}
-            className="absolute inset-x-3 sm:inset-x-4 top-2 h-[220px] sm:h-[240px] bg-[#fffcf9] rounded-2xl shadow-xl p-2.5 sm:p-3 flex flex-col justify-between z-[5] border border-[#e49696]/40 overflow-hidden transform-gpu"
+            className="absolute inset-x-3 sm:inset-x-4 top-2 h-[220px] sm:h-[240px] bg-wedding-parchment rounded-2xl shadow-lg p-2.5 sm:p-3 flex flex-col justify-between z-[5] border border-wedding-softpink/40 overflow-hidden transform-gpu"
             style={{ transformOrigin: "center bottom" }}
           >
             {/* Photo Framed Area */}
-            <div className="relative w-full h-[148px] sm:h-[165px] rounded-xl overflow-hidden shadow-inner bg-[#f5e6e6]">
+            <div className="relative w-full h-[148px] sm:h-[165px] rounded-xl overflow-hidden shadow-inner bg-wedding-bg">
               <Image
                 src="/assets/envelope-card-photo.jpg"
                 alt="Ngọc Trâm & Lương Huy"
@@ -287,10 +284,10 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
               <div className="absolute bottom-1.5 left-2.5 right-2.5 flex items-center justify-between text-white text-[11px] drop-shadow pointer-events-none">
-                <span className="tracking-[0.2em] uppercase font-serif-luxury text-[9px] sm:text-[10px] text-yellow-100">
+                <span className="font-serif-luxury text-xs text-yellow-100">
                   Save Our Date
                 </span>
-                <span className="font-serif-luxury text-[10px] sm:text-[11px] text-white/95">
+                <span className="font-serif-luxury text-xs text-white/95">
                   15 . 12 . 2026
                 </span>
               </div>
@@ -299,13 +296,13 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
             {/* Photo Card Typography Footer */}
             <div className="pt-1.5 pb-0.5 text-center flex flex-col items-center justify-center">
               <div className="flex items-center justify-center gap-2">
-                <span className="h-[1px] w-6 bg-[#dfbaba]" />
-                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-[#b16964]/85 font-sans font-medium">
+                <span className="h-[1px] w-6 bg-wedding-softpink" />
+                <p className="text-xs text-wedding-burgundy/85 font-serif-luxury font-medium">
                   Trân Trọng Kính Mời
                 </p>
-                <span className="h-[1px] w-6 bg-[#dfbaba]" />
+                <span className="h-[1px] w-6 bg-wedding-softpink" />
               </div>
-              <h3 className="text-xl sm:text-2xl font-script text-[#b16964] mt-0.5 leading-tight">
+              <h3 className="text-xl sm:text-2xl font-script text-wedding-burgundy mt-0.5 leading-tight">
                 Ngọc Trâm &amp; Lương Huy
               </h3>
             </div>
@@ -319,6 +316,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
             <svg
               viewBox="0 0 380 250"
               preserveAspectRatio="none"
+              aria-hidden="true"
               className="w-full h-full block rounded-2xl overflow-hidden"
               style={{ borderRadius: "1rem" }}
             >
@@ -369,7 +367,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 text-[#ff4d6d]"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 text-wedding-crimson"
               >
                 <Heart className="w-6 h-6 fill-current drop-shadow-md" />
               </div>
@@ -385,7 +383,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
           onClick={handleOpen}
           className="mt-8 flex flex-col items-center cursor-pointer"
         >
-          <span className="text-xs uppercase tracking-[0.25em] font-cinzel font-medium text-white/95 bg-[#b16964]/90 hover:bg-[#b16964] px-7 py-3 rounded-full border border-white/25 shadow-xl transition-all hover:scale-105 active:scale-95">
+          <span className="text-xs font-serif-luxury font-medium text-white bg-wedding-burgundy hover:bg-wedding-darkred px-7 py-3 rounded-full border border-wedding-softpink/40 shadow-lg motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95">
             Chạm để mở thiệp
           </span>
         </div>
@@ -398,7 +396,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
           onClick={handleShowcaseTap}
           className="mt-8 flex flex-col items-center cursor-pointer transition-opacity duration-500"
         >
-          <span className="text-[11px] font-serif-luxury tracking-widest text-white/80 bg-black/40 backdrop-blur-sm px-5 py-2 rounded-full border border-white/20 shadow-lg">
+          <span className="text-xs font-serif-luxury text-white/90 bg-black/70 px-5 py-2 rounded-full border border-white/20 shadow-md">
             Chạm bất kỳ đâu để vào thiệp
           </span>
         </div>

@@ -33,6 +33,11 @@ const calculateTimeLeft = () => {
 export default function CountdownSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const timerRef = useRef<HTMLDivElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   // State mở popup/bottom sheet Lưu Ngày Cưới
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
@@ -73,20 +78,30 @@ export default function CountdownSection() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      // Animate container as a single unit - avoids child ScrollTrigger opacity bugs
-      if (containerRef.current) {
-        gsap.from(containerRef.current, {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // Staggered entrance timeline
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 88%",
+            start: 'top 88%',
             once: true,
           },
-          y: 20,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power2.out",
+          defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
         });
-      }
+        tl.from(badgeRef.current, { autoAlpha: 0, y: 12, duration: 0.6 });
+        tl.from(headingRef.current, { autoAlpha: 0, y: 16, duration: 0.7 }, '-=0.3');
+        tl.from(timerRef.current, { autoAlpha: 0, y: 10, scale: 0.97, duration: 0.65 }, '-=0.3');
+        tl.from(calendarRef.current, { autoAlpha: 0, y: 14, scale: 0.98, duration: 0.7, ease: 'power2.out' }, '-=0.35');
+        tl.from(ctaRef.current, { autoAlpha: 0, y: 10, scale: 0.96, duration: 0.6, ease: 'back.out(1.5)' }, '-=0.2');
+        // Gentle float on timer after entrance
+        tl.add(() => {
+          if (timerRef.current) {
+            gsap.to(timerRef.current, { y: -4, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+          }
+        });
+      });
+      return () => mm.revert();
     }, sectionRef);
 
     // Guaranteed countdown interval update
@@ -111,25 +126,25 @@ export default function CountdownSection() {
 
       <div ref={containerRef} className="w-full max-w-[440px] sm:max-w-[460px] mx-auto text-center">
         {/* Save The Date Crest Badge */}
-        <div className="flex items-center justify-center gap-2 mb-1 text-[#b16964]">
-          <span className="h-[1px] w-6 sm:w-10 bg-[#b16964]/30" />
-          <span className="font-cinzel text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">
+        <div ref={badgeRef} className="flex items-center justify-center gap-2.5 mb-1.5 text-wedding-burgundy">
+          <span className="h-[1px] w-6 sm:w-10 bg-wedding-burgundy/25" />
+          <span className="font-serif-luxury text-xs font-semibold">
             Save The Date
           </span>
-          <span className="h-[1px] w-6 sm:w-10 bg-[#b16964]/30" />
+          <span className="h-[1px] w-6 sm:w-10 bg-wedding-burgundy/25" />
         </div>
 
         {/* Section Heading */}
-        <h3 className="font-serif-luxury font-bold text-xl sm:text-2xl text-[#b16964] tracking-wider uppercase mb-0.5">
+        <h3 ref={headingRef} className="font-serif-luxury font-bold text-xl sm:text-2xl text-wedding-burgundy mb-0.5">
           Đếm Ngược Ngày Chung Đôi
         </h3>
 
-        <p className="font-serif-luxury italic text-xs sm:text-[13px] text-[#b16964]/80 mb-2.5 sm:mb-3">
+        <p className="font-serif-luxury italic text-xs sm:text-[13px] text-wedding-burgundy/80 mb-3">
           Tháng {weddingData.event.month} · Năm {weddingData.event.year}
         </p>
 
-        {/* 2. ĐỒNG HỒ ĐẾM NGƯỢC (COUNTDOWN TIMER) - Đặt ngay dưới tiêu đề */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-2.5 mb-3 sm:mb-4 max-w-sm sm:max-w-md mx-auto">
+        {/* 2. ĐỒNG HỒ ĐẾM NGƯỢC (COUNTDOWN TIMER) - Modern luxury glass tiles */}
+        <div ref={timerRef} className="grid grid-cols-4 gap-2 sm:gap-2.5 mb-3.5 sm:mb-4 max-w-sm sm:max-w-md mx-auto">
           {[
             { label: "Ngày", value: timeLeft.days },
             { label: "Giờ", value: timeLeft.hours },
@@ -138,29 +153,29 @@ export default function CountdownSection() {
           ].map((item, index) => (
             <div
               key={index}
-              className="py-1.5 sm:py-2 px-1 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-0.5"
+              className="py-2 px-1 flex flex-col items-center justify-center rounded-2xl bg-white/50 border border-wedding-softpink/40 shadow-2xs motion-safe:transition-transform duration-200 hover:-translate-y-0.5"
             >
               <span
                 suppressHydrationWarning
-                className="text-2xl sm:text-3xl font-serif-luxury font-bold text-[#b16964] leading-tight select-none"
+                className="text-2xl sm:text-3xl font-serif-luxury font-bold text-wedding-burgundy leading-tight select-none"
               >
                 {String(item.value).padStart(2, "0")}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-cinzel uppercase tracking-wider text-[#7a5252] font-semibold mt-0.5">
+              <span className="text-[10px] sm:text-[11px] font-sans text-wedding-text/75 font-medium mt-0.5">
                 {item.label}
               </span>
             </div>
           ))}
         </div>
 
-        {/* 3. BẢNG LỊCH THÁNG 12 (Chỉ border, không background) */}
-        <div className="rounded-2xl border border-[#b16964]/30 p-3 sm:p-4 mb-3 sm:mb-4 max-w-sm sm:max-w-md mx-auto">
+        {/* 3. BẢNG LỊCH THÁNG 12 */}
+        <div className="rounded-2xl border border-wedding-burgundy/25 p-3.5 sm:p-4 mb-3.5 sm:mb-4 max-w-sm sm:max-w-md mx-auto bg-white/20">
           {/* Calendar Month Header */}
-          <div className="flex items-center justify-between border-b border-[#b16964]/20 pb-1.5 mb-1.5 px-1">
-            <span className="font-cinzel text-xs sm:text-sm font-bold tracking-[0.16em] text-[#b16964] uppercase">
+          <div className="flex items-center justify-between border-b border-wedding-burgundy/20 pb-1.5 mb-2 px-1">
+            <span className="font-serif-luxury text-xs sm:text-sm font-bold text-wedding-burgundy">
               Tháng 12 · 2026
             </span>
-            <span className="text-[11px] sm:text-xs font-serif-luxury italic text-[#b16964]/80">
+            <span className="text-[11px] sm:text-xs font-serif-luxury italic text-wedding-burgundy/80">
               Tức tháng 11 năm Bính Ngọ
             </span>
           </div>
@@ -170,8 +185,8 @@ export default function CountdownSection() {
             {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((day, idx) => (
               <div
                 key={idx}
-                className={`font-cinzel text-[10px] sm:text-[11px] font-bold py-0.5 ${
-                  idx === 6 ? "text-[#a33f3d]" : "text-[#b16964]"
+                className={`font-serif-luxury text-[10px] sm:text-[11px] font-semibold py-0.5 ${
+                  idx === 6 ? "text-wedding-crimson" : "text-wedding-burgundy"
                 }`}
               >
                 {day}
@@ -215,8 +230,8 @@ export default function CountdownSection() {
                     <div
                       className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs font-sans transition-colors ${
                         idx % 7 === 6
-                          ? "text-[#a33f3d] font-semibold"
-                          : "text-[#4a3f3f]"
+                          ? "text-wedding-crimson font-semibold"
+                          : "text-wedding-ink"
                       }`}
                     >
                       {day}
@@ -229,11 +244,11 @@ export default function CountdownSection() {
         </div>
 
         {/* 4. NÚT LƯU NGÀY CƯỚI / ADD TO CALENDAR */}
-        <div className="flex justify-center pt-0.5">
+        <div ref={ctaRef} className="flex justify-center pt-0.5">
           <button
             type="button"
             onClick={handleAddToCalendar}
-            className="w-full sm:w-auto bg-[#7a1c1a] hover:bg-[#621614] text-white text-xs sm:text-[13px] font-serif-luxury font-bold tracking-[0.16em] uppercase py-2.5 sm:py-3 px-8 sm:px-10 rounded-full shadow-md flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto bg-wedding-royalwine hover:bg-wedding-darkred text-white text-sm font-serif-luxury font-bold py-2.5 sm:py-3 px-8 sm:px-10 rounded-full shadow-md flex items-center justify-center gap-2 motion-safe:transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-wedding-royalwine disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <CalendarHeart className="w-4 h-4 text-rose-200" />
             <span>Lưu Ngày Cưới</span>

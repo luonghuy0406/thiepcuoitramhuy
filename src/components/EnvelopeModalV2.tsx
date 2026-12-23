@@ -303,22 +303,17 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
       onClick={handleOpen}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden"
     >
-      {/* Dark Ambient Backdrop (Fades out when doors swing open to reveal site) */}
+      {/* Ambient Backdrop (Fades out when doors swing open to reveal site) */}
       <div
         ref={backdropRef}
-        className="absolute inset-0 bg-[#dbc8c1]/95 backdrop-blur-xl pointer-events-none"
-      >
-        <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#dfbaba]/10 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#f7d6a5]/10 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1.5s" }}
-        />
-      </div>
+        className="absolute inset-0 bg-wedding-parchment pointer-events-none"
+      />
 
       {/* Hidden native video source (Alpha-packed H.264 MP4: left RGB, right Alpha mask) */}
       <video
         ref={videoRef}
         src="/assets/envelope-video.mp4"
+        poster="/assets/envelope-poster.jpg"
         playsInline
         muted
         preload="auto"
@@ -348,6 +343,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
       {/* ============================================================== */}
       <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="absolute inset-0 w-full h-full z-20 pointer-events-none"
       />
 
@@ -361,7 +357,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
         {/* Khung căn chỉnh khớp 100% với tỉ lệ khung hình bìa thiệp video (608 / 1080) */}
         <div className="relative w-full h-full max-w-[calc(100vh*608/1080)] max-h-[calc(100vw*1080/608)] aspect-[608/1080] flex flex-col justify-end items-center pointer-events-none pb-[6%] sm:pb-[7%]">
           <div className="flex flex-col items-center">
-            <p className="text-sm sm:text-base font-medium text-[#fcf5eb] tracking-[0.25em] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] animate-pulse whitespace-nowrap">
+            <p className="text-sm sm:text-base font-serif-luxury font-medium text-wedding-parchment drop-shadow-md motion-safe:animate-pulse whitespace-nowrap">
               Chạm để mở thiệp
             </p>
           </div>

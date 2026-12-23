@@ -7,16 +7,39 @@
 :root {
   --color-primary: #b16964;
   --color-primary-dark: #8b2f30;
+  --color-royalwine: #7a1c1a;
   --color-accent: #e49696;
+  --color-softpink: #dfbaba;
+  --color-blush: #fcd5ce;
+  --color-gold: #d4af37;
+  --color-goldlight: #f5d082;
   --color-bg: #f9f1ef;
+  --color-parchment: #fffdfa;
+  --color-sand: #dbc8c1;
+  --color-ink: #2b2727;
+  --color-text: #3b3232;
+  --color-subtext: #666666;
 }
 
+html,
 body {
-  background-color: #dbc8c1;
-  color: #3b3232;
+  overflow-x: clip;
+  background-color: var(--color-sand);
+  color: var(--color-text);
   font-family: 'Quicksand', sans-serif;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Hallmark Floor 6: instant, high-contrast focus-visible rings */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .font-script {

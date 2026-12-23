@@ -138,16 +138,27 @@ export default function FloatingToolbar({
       .catch((err) => console.warn("Lỗi đồng bộ thả tim:", err));
   }, []);
 
+  const likeBtnRef = useRef<HTMLButtonElement>(null);
+
   const handleLike = (e: React.MouseEvent) => {
     // 1. Instant local increment & optimistic feedback
     setLikes((prev) => prev + 1);
     pendingLikesRef.current += 1;
 
+    // Elastic pop on like button
+    if (likeBtnRef.current) {
+      gsap.fromTo(
+        likeBtnRef.current,
+        { scale: 0.82 },
+        { scale: 1, duration: 0.45, ease: "back.out(3)" }
+      );
+    }
+
     // 2. Spawn floating heart particle
     if (heartsPoolRef.current) {
       const heart = document.createElement("div");
       heart.className =
-        "absolute pointer-events-none text-[#e63946] drop-shadow-sm flex items-center justify-center";
+        "absolute pointer-events-none text-wedding-crimson drop-shadow-xs flex items-center justify-center";
       heart.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
 
       const randomX = (Math.random() - 0.5) * 60;
@@ -162,7 +173,7 @@ export default function FloatingToolbar({
           x: 0,
           y: 0,
           scale: 0.3,
-          opacity: 1,
+          autoAlpha: 1,
           rotation: 0,
         },
         {
@@ -170,7 +181,7 @@ export default function FloatingToolbar({
           y: -180 - Math.random() * 80,
           scale: randomScale,
           rotation: randomRotate,
-          opacity: 0,
+          autoAlpha: 0,
           duration: 1.8,
           ease: "power2.out",
           onComplete: () => {
@@ -201,35 +212,35 @@ export default function FloatingToolbar({
         className="absolute bottom-12 right-2 pointer-events-none overflow-visible w-8 h-8"
       />
 
-      
-
       {/* Nút bật/tắt toàn màn hình (chỉ hiển thị trên thiết bị hỗ trợ, ẩn trên iPhone/iOS) */}
       {canFullscreen && (
         <button
           type="button"
           onClick={toggleFullScreen}
           title={isFullscreen ? "Thu nhỏ màn hình" : "Xem toàn màn hình (Ẩn thanh URL)"}
-          className="w-10 h-10 rounded-full bg-white/90 backdrop-blur-xs text-[#7a1c1a] border border-[#dfbaba]/70 shadow-md flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 hover:bg-[#fff9f8] cursor-pointer"
+          className="w-10 h-10 rounded-full bg-white text-wedding-royalwine border border-wedding-softpink/70 shadow-md flex items-center justify-center motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95 hover:bg-wedding-bg focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           aria-label="Chuyển chế độ toàn màn hình"
         >
           {isFullscreen ? (
-            <Minimize2 className="w-4 h-4 text-[#7a1c1a]" />
+            <Minimize2 className="w-4 h-4 text-wedding-royalwine" />
           ) : (
-            <Maximize2 className="w-4 h-4 text-[#7a1c1a]" />
+            <Maximize2 className="w-4 h-4 text-wedding-royalwine" />
           )}
         </button>
       )}
 
       {/* Heart Reaction with Badge */}
       <button
+        type="button"
+        ref={likeBtnRef}
         onClick={handleLike}
         title="Thả tim chúc phúc"
-        className="relative w-12 h-12 rounded-full bg-gradient-to-tr from-[#ff6b8b] to-[#ff4d6d] hover:from-[#ff597b] hover:to-[#e63956] text-white shadow-lg shadow-[#ff4d6d]/30 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group cursor-pointer"
+        className="relative w-12 h-12 rounded-full bg-gradient-to-tr from-wedding-rose to-wedding-crimson hover:from-wedding-crimson hover:to-wedding-burgundy text-white shadow-md flex items-center justify-center motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed group cursor-pointer"
       >
-        <Heart className="w-6 h-6 fill-current group-hover:scale-110 transition-transform" />
+        <Heart className="w-6 h-6 fill-current" />
 
         {/* Counter Pill */}
-        <span className="absolute -top-1.5 -left-1.5 bg-[#b16964] text-[10px] text-white font-bold px-1.5 py-0.5 rounded-full shadow-sm scale-90">
+        <span className="absolute -top-1.5 -left-1.5 bg-wedding-burgundy text-[10px] text-white font-bold px-1.5 py-0.5 rounded-full shadow-xs scale-90">
           {likes}
         </span>
       </button>

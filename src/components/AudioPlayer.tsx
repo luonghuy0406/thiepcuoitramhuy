@@ -53,23 +53,24 @@ export default function AudioPlayer({ autoPlayTrigger }: AudioPlayerProps) {
       />
 
       <button
+        type="button"
         onClick={togglePlay}
         title={isPlaying ? "Tạm dừng nhạc" : `Bật nhạc (${weddingData.music.title})`}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border border-white/60 backdrop-blur-md ${
+        className={`w-10 h-10 rounded-full flex items-center justify-center motion-safe:transition-colors duration-200 shadow-md border border-wedding-softpink/60 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
           isPlaying
-            ? "bg-[#e49696] text-white shadow-[#e49696]/40 scale-105"
-            : "bg-white/80 text-[#b16964] hover:bg-white"
+            ? "bg-wedding-burgundy text-white motion-safe:scale-105"
+            : "bg-white text-wedding-burgundy hover:bg-wedding-bg"
         }`}
       >
         <div
           className={`w-7 h-7 rounded-full flex items-center justify-center ${
-            isPlaying ? "animate-spin-slow" : ""
+            isPlaying ? "motion-safe:animate-spin-slow" : ""
           }`}
         >
           {isPlaying ? (
             <Volume2 className="w-4 h-4 text-white" />
           ) : (
-            <VolumeX className="w-4 h-4 text-[#b16964]" />
+            <VolumeX className="w-4 h-4 text-wedding-burgundy" />
           )}
         </div>
       </button>

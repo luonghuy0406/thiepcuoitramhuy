@@ -53,20 +53,25 @@ export default function RsvpSection() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      if (formRef.current) {
-        gsap.from(formRef.current, {
-          scrollTrigger: {
-            trigger: formRef.current,
-            start: "top 90%",
-            once: true,
-          },
-          y: 24,
-          scale: 0.98,
-          opacity: 0,
-          duration: 1.0,
-          ease: "power3.out",
-        });
-      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (formRef.current) {
+          gsap.from(formRef.current, {
+            scrollTrigger: {
+              trigger: formRef.current,
+              start: "top 90%",
+              once: true,
+            },
+            y: 24,
+            scale: 0.98,
+            autoAlpha: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "transform,opacity,visibility",
+          });
+        }
+      });
+      return () => mm.revert();
     }, sectionRef);
 
     // Initial load from Google Sheet
@@ -147,22 +152,22 @@ export default function RsvpSection() {
       <SectionDivider variant={2} className="w-full my-0 px-0 flex-shrink-0" />
 
       <div className="w-full max-w-[420px] mx-auto">
-        <h3 className="text-2xl sm:text-3xl font-script text-[#b16964] mb-0.5 drop-shadow-xs">
+        <h3 className="text-2xl sm:text-3xl font-script text-wedding-burgundy mb-0.5 drop-shadow-xs">
           Xác Nhận Tham Dự
         </h3>
-        <p className="text-[11px] sm:text-xs text-[#666] font-light mb-2.5 max-w-xs mx-auto">
+        <p className="text-[11px] sm:text-xs text-wedding-subtext font-light mb-2.5 max-w-xs mx-auto">
           Sự hiện diện của bạn là niềm vinh dự cho gia đình chúng mình
         </p>
 
         {/* Tab Switcher: Gửi Lời Chúc vs Sổ Lưu Bút */}
-        <div className="flex items-center justify-center gap-1.5 mb-2.5 p-1 rounded-xl bg-white/60 border border-[#dfbaba]/50 max-w-[340px] mx-auto shadow-2xs">
+        <div className="flex items-center justify-center gap-1.5 mb-2.5 p-1 rounded-xl bg-white border border-wedding-softpink/50 max-w-[340px] mx-auto shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab("form")}
-            className={`flex-1 py-1 px-3 rounded-lg text-xs font-serif-luxury font-bold tracking-wider uppercase transition-all cursor-pointer ${
+            className={`flex-1 py-1 px-3 rounded-lg text-xs font-serif-luxury font-medium motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               activeTab === "form"
-                ? "bg-[#b16964] text-white shadow-xs"
-                : "text-[#7a5252] hover:text-[#b16964]"
+                ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
+                : "text-wedding-subtext hover:text-wedding-burgundy"
             }`}
           >
             Gửi Lời Chúc
@@ -170,10 +175,10 @@ export default function RsvpSection() {
           <button
             type="button"
             onClick={() => setActiveTab("wishes")}
-            className={`flex-1 py-1 px-3 rounded-lg text-xs font-serif-luxury font-bold tracking-wider uppercase transition-all cursor-pointer ${
+            className={`flex-1 py-1 px-3 rounded-lg text-xs font-serif-luxury font-medium motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               activeTab === "wishes"
-                ? "bg-[#b16964] text-white shadow-xs"
-                : "text-[#7a5252] hover:text-[#b16964]"
+                ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
+                : "text-wedding-subtext hover:text-wedding-burgundy"
             }`}
           >
             Sổ Lưu Bút ({wishesList.length})
@@ -185,22 +190,22 @@ export default function RsvpSection() {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-[#b16964]/20 bg-white/70 backdrop-blur-xs p-4 sm:p-5 text-left space-y-2.5 shadow-2xs transition-all duration-300 w-full"
+            className="rounded-2xl border border-wedding-softpink/60 bg-white p-4 sm:p-5 text-left space-y-2.5 shadow-md w-full"
           >
             {isSubmitted ? (
               <div className="py-6 text-center space-y-2.5">
-                <CheckCircle2 className="w-10 h-10 text-[#b16964] mx-auto" />
-                <h4 className="text-base font-serif-luxury font-bold text-[#b16964]">
+                <CheckCircle2 className="w-10 h-10 text-wedding-burgundy mx-auto" />
+                <h4 className="text-base font-serif-luxury font-bold text-wedding-burgundy">
                   Cảm Ơn Bạn Rất Nhiều!
                 </h4>
-                <p className="text-xs text-[#555] leading-relaxed">
+                <p className="text-xs text-wedding-subtext leading-relaxed">
                   Lời chúc của bạn đã được gửi thành công đến dâu rể.
                 </p>
                 <div className="pt-2 flex flex-col items-center gap-2 max-w-xs mx-auto">
                   <button
                     type="button"
                     onClick={() => setIsGiftModalOpen(true)}
-                    className="w-full bg-[#b16964] hover:bg-[#68201f] text-white py-2 px-4 rounded-xl text-xs font-medium tracking-wider uppercase shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full bg-wedding-burgundy hover:bg-wedding-darkred text-white py-2 px-4 rounded-xl text-xs font-serif-luxury font-medium shadow-xs flex items-center justify-center gap-2 motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <Gift className="w-3.5 h-3.5" />
                     <span>Gửi Quà Cưới Đến Dâu Rể</span>
@@ -208,14 +213,14 @@ export default function RsvpSection() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("wishes")}
-                    className="text-xs font-semibold text-[#b16964] underline hover:text-[#5a1c1a] cursor-pointer pt-0.5"
+                    className="text-xs font-semibold text-wedding-burgundy underline hover:text-wedding-darkred cursor-pointer pt-0.5 whitespace-nowrap active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Xem sổ lưu bút quan khách
+                    Xem sổ lưu bút
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsSubmitted(false)}
-                    className="text-[11px] text-[#777] underline hover:text-[#333] cursor-pointer"
+                    className="text-[11px] text-wedding-subtext underline hover:text-wedding-ink cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Gửi thêm lời chúc khác
                   </button>
@@ -225,7 +230,7 @@ export default function RsvpSection() {
               <>
                 {/* Name Input */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#b16964] uppercase tracking-wider mb-0.5">
+                  <label className="block text-xs font-serif-luxury text-wedding-burgundy font-medium mb-0.5">
                     Họ và tên của bạn <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -234,23 +239,23 @@ export default function RsvpSection() {
                     placeholder="Ví dụ: Sơn Tùng M-TP"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-[#dfbaba] bg-[#fffcfb] focus:outline-none focus:ring-2 focus:ring-[#b16964]/30 transition-all text-[#3b3232]"
+                    className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-wedding-softpink bg-wedding-parchment focus:outline-none focus:ring-2 focus:ring-wedding-burgundy/30 motion-safe:transition-colors text-wedding-ink"
                   />
                 </div>
 
                 {/* Attendance Options */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#b16964] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-serif-luxury text-wedding-burgundy font-medium mb-1">
                     Bạn sẽ tham dự chứ?
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setAttending("yes")}
-                      className={`py-1.5 px-3 text-xs rounded-xl font-medium border transition-all cursor-pointer ${
+                      className={`py-1.5 px-3 text-xs rounded-xl font-medium border motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                         attending === "yes"
-                          ? "bg-[#b16964] text-white border-[#b16964] shadow-xs"
-                          : "bg-[#fffcfb] text-[#555] border-[#dfbaba]"
+                          ? "bg-wedding-burgundy text-white border-wedding-burgundy shadow-xs"
+                          : "bg-wedding-bg text-wedding-subtext border-wedding-softpink/60 hover:border-wedding-burgundy"
                       }`}
                     >
                       Sẽ Tham Dự
@@ -258,10 +263,10 @@ export default function RsvpSection() {
                     <button
                       type="button"
                       onClick={() => setAttending("no")}
-                      className={`py-1.5 px-3 text-xs rounded-xl font-medium border transition-all cursor-pointer ${
+                      className={`py-1.5 px-3 text-xs rounded-xl font-medium border motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                         attending === "no"
-                          ? "bg-[#b16964] text-white border-[#b16964] shadow-xs"
-                          : "bg-[#fffcfb] text-[#555] border-[#dfbaba]"
+                          ? "bg-wedding-burgundy text-white border-wedding-burgundy shadow-xs"
+                          : "bg-wedding-bg text-wedding-subtext border-wedding-softpink/60 hover:border-wedding-burgundy"
                       }`}
                     >
                       Gửi Lời Chúc Phúc
@@ -271,7 +276,7 @@ export default function RsvpSection() {
 
                 {/* Guest Side */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#b16964] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-serif-luxury text-wedding-burgundy font-medium mb-1">
                     Khách mời của
                   </label>
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
@@ -284,10 +289,10 @@ export default function RsvpSection() {
                         key={item.id}
                         type="button"
                         onClick={() => setGuestSide(item.id)}
-                        className={`py-1.5 rounded-xl font-medium border transition-all cursor-pointer ${
+                        className={`py-1.5 rounded-xl font-medium border motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                           guestSide === item.id
-                            ? "bg-[#b16964] text-white border-[#b16964]"
-                            : "bg-[#fffcfb] text-[#555] border-[#dfbaba]"
+                            ? "bg-wedding-burgundy text-white border-wedding-burgundy"
+                            : "bg-wedding-bg text-wedding-subtext border-wedding-softpink/60 hover:border-wedding-burgundy"
                         }`}
                       >
                         {item.label}
@@ -299,13 +304,13 @@ export default function RsvpSection() {
                 {/* Number of guests (if attending) */}
                 {attending === "yes" && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#b16964] uppercase tracking-wider mb-0.5">
+                    <label className="block text-xs font-serif-luxury text-wedding-burgundy font-medium mb-0.5">
                       Số lượng người tham dự
                     </label>
                     <select
                       value={guestCount}
                       onChange={(e) => setGuestCount(e.target.value)}
-                      className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-[#dfbaba] bg-[#fffcfb] focus:outline-none focus:ring-2 focus:ring-[#b16964]/30 text-[#3b3232]"
+                      className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-wedding-softpink bg-wedding-parchment focus:outline-none focus:ring-2 focus:ring-wedding-burgundy/30 text-wedding-ink"
                     >
                       <option value="1">Đi một mình (1 người)</option>
                       <option value="2">Đi cùng người thương (2 người)</option>
@@ -316,7 +321,7 @@ export default function RsvpSection() {
 
                 {/* Wishes Message */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#b16964] uppercase tracking-wider mb-0.5">
+                  <label className="block text-xs font-serif-luxury text-wedding-burgundy font-medium mb-0.5">
                     Lời chúc gửi đến dâu rể
                   </label>
                   <textarea
@@ -324,7 +329,7 @@ export default function RsvpSection() {
                     placeholder="Gửi gắm lời chúc tốt đẹp nhất..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-[#dfbaba] bg-[#fffcfb] focus:outline-none focus:ring-2 focus:ring-[#b16964]/30 transition-all text-[#3b3232] resize-none"
+                    className="w-full text-base sm:text-xs px-3 py-2 rounded-xl border border-wedding-softpink bg-wedding-parchment focus:outline-none focus:ring-2 focus:ring-wedding-burgundy/30 motion-safe:transition-colors text-wedding-ink resize-none"
                   />
                 </div>
 
@@ -333,11 +338,11 @@ export default function RsvpSection() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#b16964] hover:bg-[#6b2220] disabled:bg-[#b16964]/70 text-white py-2.5 rounded-xl font-medium text-xs tracking-wider uppercase shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full bg-wedding-burgundy hover:bg-wedding-darkred disabled:opacity-50 text-white py-2.5 rounded-xl font-serif-luxury font-medium text-xs shadow-md flex items-center justify-center gap-1.5 motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
                         <span>Đang gửi</span>
                       </>
                     ) : (
@@ -353,7 +358,7 @@ export default function RsvpSection() {
                   <button
                     type="button"
                     onClick={() => setIsGiftModalOpen(true)}
-                    className="w-full bg-white hover:bg-[#fff5f4] text-[#b16964] border border-[#b16964]/40 py-2.5 rounded-xl font-medium text-xs tracking-wider uppercase shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:border-[#b16964]"
+                    className="w-full bg-white hover:bg-wedding-bg text-wedding-burgundy border border-wedding-burgundy/40 py-2.5 rounded-xl font-serif-luxury font-medium text-xs shadow-xs flex items-center justify-center gap-1.5 motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:border-wedding-burgundy"
                   >
                     <Gift className="w-3.5 h-3.5" />
                     <span>Gửi Quà Mừng</span>
@@ -366,30 +371,30 @@ export default function RsvpSection() {
 
         {/* TAB 2: GUEST BOOK WISHES LIST */}
         {activeTab === "wishes" && (
-          <div className="rounded-2xl border border-[#b16964]/20 bg-white/70 backdrop-blur-xs p-4 sm:p-5 text-left shadow-2xs w-full">
-            <div className="flex items-center justify-between mb-2.5 border-b border-[#dfbaba]/40 pb-1.5">
-              <h4 className="text-[11px] font-cinzel uppercase tracking-[0.2em] font-bold text-[#b16964]">
+          <div className="rounded-2xl border border-wedding-softpink/60 bg-white p-4 sm:p-5 text-left shadow-md w-full">
+            <div className="flex items-center justify-between mb-2.5 border-b border-wedding-softpink/40 pb-1.5">
+              <h4 className="text-xs font-serif-luxury font-bold text-wedding-burgundy">
                 Sổ Lưu Bút ({wishesList.length})
               </h4>
-              <span className="text-[10px] text-[#888] font-light">
+              <span className="text-[10px] text-wedding-subtext font-light">
                 Lời chúc quan khách
               </span>
             </div>
 
             {isLoadingWishes ? (
-              <div className="py-6 text-center space-y-2 bg-white/40 rounded-xl border border-[#dfbaba]/30">
-                <div className="w-5 h-5 border-2 border-[#b16964]/30 border-t-[#b16964] rounded-full animate-spin mx-auto" />
-                <p className="text-[11px] text-[#888] font-light italic">
-                  Đang đồng bộ sổ lưu bút...
+              <div className="py-6 text-center space-y-2 bg-wedding-bg/50 rounded-xl border border-wedding-softpink/30">
+                <div className="w-5 h-5 border-2 border-wedding-burgundy/30 border-t-wedding-burgundy rounded-full motion-safe:animate-spin mx-auto" />
+                <p className="text-[11px] text-wedding-subtext font-light italic">
+                  Đang đồng bộ sổ lưu bút…
                 </p>
               </div>
             ) : wishesList.length === 0 ? (
-              <div className="bg-white/60 p-5 rounded-xl border border-[#dfbaba]/40 text-center space-y-1.5">
-                <HeartHandshake className="w-6 h-6 text-[#dfbaba] mx-auto" />
-                <p className="text-xs text-[#b16964] font-serif-luxury font-medium">
+              <div className="bg-wedding-bg/50 p-5 rounded-xl border border-wedding-softpink/40 text-center space-y-1.5">
+                <HeartHandshake className="w-6 h-6 text-wedding-softpink mx-auto" />
+                <p className="text-xs text-wedding-burgundy font-serif-luxury font-medium">
                   Chưa có lời chúc nào trong sổ lưu bút
                 </p>
-                <p className="text-[10px] text-[#888] font-light leading-relaxed">
+                <p className="text-[10px] text-wedding-subtext font-light leading-relaxed">
                   Hãy là người đầu tiên gửi những lời chúc phúc ngọt ngào nhất!
                 </p>
               </div>
@@ -398,22 +403,22 @@ export default function RsvpSection() {
                 {wishesList.map((w, idx) => (
                   <div
                     key={idx}
-                    className="bg-white/85 p-2.5 rounded-xl border border-[#dfbaba]/40 shadow-xs hover:border-[#b16964]/30 transition-all"
+                    className="bg-wedding-bg p-2.5 rounded-xl border border-wedding-softpink/40 shadow-xs hover:border-wedding-burgundy/30 motion-safe:transition-colors"
                   >
                     <div className="flex items-center justify-between text-[11px] mb-0.5">
-                      <span className="font-bold text-[#b16964]">{w.name}</span>
+                      <span className="font-bold text-wedding-burgundy">{w.name}</span>
                       <div className="flex items-center gap-1.5">
                         {w.date && (
-                          <span className="text-[9px] text-[#999] font-light">
+                          <span className="text-[9px] text-wedding-subtext font-light">
                             {w.date}
                           </span>
                         )}
-                        <span className="text-[9px] text-[#b16964] bg-[#f9f1ef] px-1.5 py-0.2 rounded-full border border-[#dfbaba]/30 font-medium">
+                        <span className="text-[10px] text-wedding-burgundy bg-white px-2 py-0.5 rounded-full border border-wedding-softpink/40 font-medium">
                           {w.side}
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs text-[#444] font-light leading-relaxed">
+                    <p className="text-xs text-wedding-ink font-light leading-relaxed">
                       {w.wishes}
                     </p>
                   </div>
@@ -424,9 +429,10 @@ export default function RsvpSection() {
             <button
               type="button"
               onClick={() => setActiveTab("form")}
-              className="w-full mt-2.5 py-2 text-xs font-serif-luxury font-bold text-[#b16964] border border-[#b16964]/30 rounded-xl hover:bg-[#b16964]/5 transition-colors cursor-pointer"
+              className="w-full mt-2.5 py-2 text-xs font-serif-luxury font-medium text-wedding-burgundy border border-wedding-burgundy/30 rounded-xl hover:bg-wedding-bg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              ✍️ Gửi lời chúc của bạn
+              <Send className="w-3.5 h-3.5" />
+              <span>Gửi lời chúc của bạn</span>
             </button>
           </div>
         )}

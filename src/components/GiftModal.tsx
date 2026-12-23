@@ -67,50 +67,51 @@ export default function GiftModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
     >
-      <div className="max-w-[360px] w-full bg-[#fffcfb] rounded-3xl p-6 shadow-2xl border border-[#dfbaba] relative text-center animate-in fade-in zoom-in-95 duration-200">
+      <div className="max-w-[360px] w-full bg-wedding-parchment rounded-3xl p-6 shadow-md border border-wedding-softpink/60 relative text-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200">
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full text-[#888] hover:text-[#b16964] hover:bg-[#f9f1ef] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-full text-wedding-subtext hover:text-wedding-burgundy hover:bg-wedding-bg active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors duration-150 cursor-pointer"
           aria-label="Đóng"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Switch Tabs between Bride & Groom */}
-        <div className="flex justify-center p-1 bg-[#f9f1ef] rounded-xl mb-4 border border-[#dfbaba]/40 mt-1">
+        <div className="flex justify-center p-1 bg-wedding-bg rounded-xl mb-4 border border-wedding-softpink/40 mt-1">
           <button
             type="button"
             onClick={() => setActiveSide("bride")}
-            className={`flex-1 py-1.5 text-[11px] font-medium rounded-lg transition-all cursor-pointer ${
+            className={`flex-1 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               isBride
-                ? "bg-[#b16964] text-white shadow-2xs font-semibold"
-                : "text-[#666] hover:text-[#b16964]"
+                ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
+                : "text-wedding-subtext hover:text-wedding-burgundy"
             }`}
           >
-            Cô Dâu {weddingData.bride.shortName}
+            Cô dâu {weddingData.bride.shortName}
           </button>
           <button
             type="button"
             onClick={() => setActiveSide("groom")}
-            className={`flex-1 py-1.5 text-[11px] font-medium rounded-lg transition-all cursor-pointer ${
+            className={`flex-1 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               !isBride
-                ? "bg-[#b16964] text-white shadow-2xs font-semibold"
-                : "text-[#666] hover:text-[#b16964]"
+                ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
+                : "text-wedding-subtext hover:text-wedding-burgundy"
             }`}
           >
-            Chú Rể {weddingData.groom.shortName}
+            Chú rể {weddingData.groom.shortName}
           </button>
         </div>
 
         {/* Title */}
         <div className="mt-2 mb-1">
-          <span className="text-[10px] uppercase tracking-widest text-[#b16964] font-semibold">
+          <span className="text-xs font-serif-luxury text-wedding-burgundy font-medium block">
             {isBride ? "Mừng Cưới Cô Dâu" : "Mừng Cưới Chú Rể"}
           </span>
-          <h4 className="text-lg font-serif-luxury font-bold text-[#3b3232] mt-0.5">
+          <h4 className="text-lg font-serif-luxury font-bold text-wedding-ink mt-0.5">
             {person.shortName}
           </h4>
         </div>
@@ -130,29 +131,26 @@ export default function GiftModal({
         <button
           type="button"
           onClick={() => handleCopy(person.accountNumber, activeSide)}
-          className="w-full bg-[#b16964] hover:bg-[#6b2220] active:scale-[0.99] text-white text-xs font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-2xs cursor-pointer mb-2.5"
+          className="w-full whitespace-nowrap bg-wedding-burgundy hover:bg-wedding-darkred active:scale-95 text-white text-xs font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors duration-150 shadow-xs cursor-pointer mb-2.5 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {copiedAccount === activeSide ? (
             <>
-              <Check className="w-4 h-4 text-emerald-300" />
-              <span className="font-semibold text-emerald-100">
-                Đã sao chép: {person.accountNumber}
+              <Check className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+              <span className="font-semibold text-emerald-100 whitespace-nowrap">
+                Đã sao chép STK
               </span>
             </>
           ) : (
             <>
-              <Copy className="w-3.5 h-3.5" />
-              <span>
-                Sao chép STK:{" "}
-                <span className="font-mono font-semibold tracking-wider">
-                  {person.accountNumber}
-                </span>
+              <Copy className="w-3.5 h-3.5 flex-shrink-0" />
+              <span className="whitespace-nowrap">
+                Sao chép STK: <span className="font-mono font-semibold">{person.accountNumber}</span>
               </span>
             </>
           )}
         </button>
 
-        <p className="text-[10px] text-[#888] font-light leading-relaxed">
+        <p className="text-[10px] text-wedding-subtext font-light leading-relaxed">
           Quét mã QR qua ứng dụng ngân hàng hoặc ví điện tử bất kỳ
         </p>
       </div>

@@ -278,8 +278,8 @@ export default function Home() {
       {/* Rose-Gold Scroll Progress Indicator at Top */}
       <div className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-black/10 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-[#dfbaba] via-[#e49696] to-[#b16964] transition-all duration-100 ease-out shadow-xs"
-          style={{ width: `${scrollProgress * 100}%` }}
+          className="h-full w-full bg-gradient-to-r from-wedding-softpink via-wedding-rose to-wedding-burgundy origin-left motion-safe:transition-transform duration-100 ease-out shadow-xs"
+          style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
 

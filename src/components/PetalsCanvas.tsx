@@ -148,6 +148,7 @@ export default function PetalsCanvas() {
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-30 opacity-80"
     />
   );

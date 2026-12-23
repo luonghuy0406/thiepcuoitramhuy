@@ -39,57 +39,61 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
     hasAnimatedRef.current = true;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const mm = gsap.matchMedia();
 
-      // 1. "Wedding Invitation": Floating Bloom with blur-to-sharp rise
-      if (titleRef.current) {
-        tl.fromTo(
-          titleRef.current,
-          { opacity: 0, y: 24, filter: "blur(6px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.4, ease: "power2.out" }
-        );
-      }
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
 
-      // 2. Wedding Portrait Card: Rises and settles into view
-      if (photoContainerRef.current) {
-        tl.fromTo(
-          photoContainerRef.current,
-          { opacity: 0, y: 30, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 1.5, ease: "power2.out" },
-          "-=0.9"
-        );
-      }
+        // 1. "Wedding Invitation": Bloom rise — use y + autoAlpha only (no filter: blur — avoids per-frame repaint)
+        if (titleRef.current) {
+          tl.fromTo(
+            titleRef.current,
+            { autoAlpha: 0, y: 28 },
+            { autoAlpha: 1, y: 0, duration: 1.2, clearProps: "transform,opacity,visibility" }
+          );
+        }
 
-      // 3. Couple Names inside Photo: Floating Bloom
-      if (namesRef.current) {
-        tl.fromTo(
-          namesRef.current,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 1.2, ease: "power2.out" },
-          "-=0.7"
-        );
-      }
+        // 2. Wedding Portrait Card: Rises and settles into view
+        if (photoContainerRef.current) {
+          tl.fromTo(
+            photoContainerRef.current,
+            { autoAlpha: 0, y: 32, scale: 0.96 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 1.4, clearProps: "transform,opacity,visibility" },
+            "-=0.8"
+          );
+        }
 
-      // 4. Date Display & Decorative Lines inside Photo
-      if (dateRef.current) {
-        tl.fromTo(
-          dateRef.current,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 1.0, ease: "power2.out" },
-          "-=0.8"
-        );
-      }
+        // 3. Couple Names inside Photo: Floating Bloom
+        if (namesRef.current) {
+          tl.fromTo(
+            namesRef.current,
+            { autoAlpha: 0, y: 14 },
+            { autoAlpha: 1, y: 0, duration: 1.1, clearProps: "transform,opacity,visibility" },
+            "-=0.7"
+          );
+        }
 
-      if (dateLineLeftRef.current && dateLineRightRef.current) {
-        tl.fromTo(
-          [dateLineLeftRef.current, dateLineRightRef.current],
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 0.95, ease: "power2.out" },
-          "<"
-        );
-      }
+        // 4. Date Display inside Photo
+        if (dateRef.current) {
+          tl.fromTo(
+            dateRef.current,
+            { autoAlpha: 0, y: 8 },
+            { autoAlpha: 1, y: 0, duration: 0.9, clearProps: "transform,opacity,visibility" },
+            "-=0.7"
+          );
+        }
 
-      // Parallax scroll on photo
+        if (dateLineLeftRef.current && dateLineRightRef.current) {
+          tl.fromTo(
+            [dateLineLeftRef.current, dateLineRightRef.current],
+            { scaleX: 0, autoAlpha: 0 },
+            { scaleX: 1, autoAlpha: 1, duration: 0.9, clearProps: "transform,opacity,visibility" },
+            "<"
+          );
+        }
+      });
+
+      // Parallax scroll on photo — runs regardless of reduced-motion (scrub is not vestibular-triggering)
       if (photoImageRef.current) {
         gsap.to(photoImageRef.current, {
           yPercent: -12,
@@ -121,6 +125,7 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
         >
           <svg
             viewBox="0 0 500 82"
+            aria-hidden="true"
             className="w-full h-auto overflow-visible select-none drop-shadow-2xs"
           >
             <defs>
@@ -154,7 +159,7 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
       <div className="w-full flex-1 min-h-0 relative mt-1.5 sm:mt-2">
         <div
           ref={photoContainerRef}
-          className="relative w-full h-full rounded-t-[250px] rounded-b-none overflow-hidden shadow-md bg-[#eee4e0]"
+          className="relative w-full h-full rounded-t-[250px] rounded-b-none overflow-hidden shadow-md bg-wedding-bg"
         >
           <div ref={photoImageRef} className="relative w-full h-[115%] top-[6%]">
             <Image
@@ -167,33 +172,32 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
           </div>
 
           {/* Bottom vignette / shade to ground the photo and provide text contrast */}
-          <div className="absolute inset-x-0 bottom-0 h-40 sm:h-48 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-x-0 bottom-0 h-44 sm:h-52 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none z-10" />
 
           {/* Tên cô dâu chú rể và Ngày nằm bên trong ảnh (thẳng, không cong chữ, nâng cao vừa tầm nhìn) */}
-          <div className="absolute bottom-11 sm:bottom-14 inset-x-4 flex flex-col items-center text-center pointer-events-none z-20 space-y-1">
-            {/* Couple Names - Không cong chữ, sang trọng, thanh lịch */}
+          <div className="absolute bottom-9 sm:bottom-12 inset-x-4 flex flex-col items-center text-center pointer-events-none z-20 space-y-1">
+            {/* Couple Names - Sang trọng, thanh lịch */}
             <div
               ref={namesRef}
-              className="flex items-center justify-center gap-2 text-sm sm:text-base md:text-lg text-white uppercase tracking-[0.2em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] select-none"
+              className="flex items-center justify-center gap-2.5 text-lg sm:text-xl md:text-2xl text-white font-serif-luxury font-semibold drop-shadow-md select-none"
             >
               <span>{weddingData.bride.shortName}</span>
-              <span className="text-[#fcd5ce] font-serif font-light text-xs sm:text-sm italic">&amp;</span>
+              <span className="text-wedding-blush font-serif font-light text-base sm:text-lg italic">&amp;</span>
               <span>{weddingData.groom.shortName}</span>
             </div>
 
             {/* Date Display */}
             <div ref={dateRef} className="flex items-center justify-center gap-2.5 sm:gap-3 mt-0.5">
-              {/* <span
-                ref={dateLineLeftRef}
-                className="h-[1px] w-6 sm:w-10 bg-gradient-to-r from-transparent to-white/70 origin-right"
-              /> */}
-              <span className="text-[11px] sm:text-xs tracking-widest text-white/95 uppercase font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+              <span className="text-xs sm:text-sm text-white/95 font-serif-luxury drop-shadow-sm">
                 {weddingData.event.dateDisplay}
               </span>
-              {/* <span
-                ref={dateLineRightRef}
-                className="h-[1px] w-6 sm:w-10 bg-gradient-to-l from-transparent to-white/70 origin-left"
-              /> */}
+            </div>
+
+            {/* Subtle Scroll Cue */}
+            <div className="pt-2 opacity-80 motion-safe:animate-pulse">
+              <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true" className="stroke-white/80">
+                <path d="M1 1L9 8L17 1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
           </div>
         </div>
