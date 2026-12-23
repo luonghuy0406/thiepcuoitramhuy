@@ -80,7 +80,7 @@ export default function VenueSection() {
 
   const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     `Lễ Vu Quy: ${weddingData.bride.shortName} & ${weddingData.groom.shortName}`
-  )}&dates=20261215T033000Z/20261215T060000Z&details=${encodeURIComponent(
+  )}&dates=20270417T033000Z/20270417T063000Z&details=${encodeURIComponent(
     `Trân trọng kính mời quý khách tham dự Tiệc mừng Lễ Vu Quy tại ${weddingData.event.venueName}`
   )}&location=${encodeURIComponent(weddingData.event.venueAddress)}`;
 
@@ -118,7 +118,7 @@ export default function VenueSection() {
           <div className="w-[1px] h-4 bg-wedding-softpink" />
           <div className="flex items-center gap-1.5">
             <CalendarIcon className="w-4 h-4 text-wedding-burgundy" />
-            <span>Thứ Năm, 15.12.2026</span>
+            <span>Thứ Bảy, 17.04.2027</span>
           </div>
         </div>
 

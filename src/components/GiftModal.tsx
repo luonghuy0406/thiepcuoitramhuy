@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Copy, Check, X } from "lucide-react";
 import { weddingData } from "@/data/wedding-data";
@@ -60,32 +61,32 @@ export default function GiftModal({
   const isBride = activeSide === "bride";
   const person = isBride ? weddingData.bride : weddingData.groom;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-[#2c1418]/70 flex items-center justify-center p-4"
     >
-      <div className="max-w-[360px] w-full bg-wedding-parchment rounded-3xl p-6 shadow-md border border-wedding-softpink/60 relative text-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200">
+      <div className="max-w-[360px] w-full bg-wedding-parchment rounded-3xl p-5 pt-3 shadow-soft border border-wedding-softpink/60 relative text-center motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full text-wedding-subtext hover:text-wedding-burgundy hover:bg-wedding-bg active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors duration-150 cursor-pointer"
+          className="absolute top-1.5 right-1.5 p-3 rounded-full text-wedding-subtext hover:text-wedding-burgundy hover:bg-wedding-bg active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors duration-150 cursor-pointer"
           aria-label="Đóng"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Switch Tabs between Bride & Groom */}
-        <div className="flex justify-center p-1 bg-wedding-bg rounded-xl mb-4 border border-wedding-softpink/40 mt-1">
+        <div className="flex justify-center p-1 bg-wedding-bg rounded-xl mb-4 border border-wedding-softpink mt-8">
           <button
             type="button"
             onClick={() => setActiveSide("bride")}
-            className={`flex-1 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+            className={`flex-1 min-h-[42px] text-[15px] font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               isBride
                 ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
                 : "text-wedding-subtext hover:text-wedding-burgundy"
@@ -96,7 +97,7 @@ export default function GiftModal({
           <button
             type="button"
             onClick={() => setActiveSide("groom")}
-            className={`flex-1 py-1.5 text-xs font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+            className={`flex-1 min-h-[42px] text-[15px] font-medium rounded-lg motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
               !isBride
                 ? "bg-wedding-burgundy text-white shadow-xs font-semibold"
                 : "text-wedding-subtext hover:text-wedding-burgundy"
@@ -108,7 +109,7 @@ export default function GiftModal({
 
         {/* Title */}
         <div className="mt-2 mb-1">
-          <span className="text-xs font-serif-luxury text-wedding-burgundy font-medium block">
+          <span className="text-[15px] font-serif-luxury text-wedding-burgundy font-medium block">
             {isBride ? "Mừng Cưới Cô Dâu" : "Mừng Cưới Chú Rể"}
           </span>
           <h4 className="text-lg font-serif-luxury font-bold text-wedding-ink mt-0.5">
@@ -131,12 +132,12 @@ export default function GiftModal({
         <button
           type="button"
           onClick={() => handleCopy(person.accountNumber, activeSide)}
-          className="w-full whitespace-nowrap bg-wedding-burgundy hover:bg-wedding-darkred active:scale-95 text-white text-xs font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors duration-150 shadow-xs cursor-pointer mb-2.5 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn btn-satin w-full mb-3"
         >
           {copiedAccount === activeSide ? (
             <>
-              <Check className="w-4 h-4 text-emerald-300 flex-shrink-0" />
-              <span className="font-semibold text-emerald-100 whitespace-nowrap">
+              <Check className="w-4 h-4 flex-shrink-0" />
+              <span className="font-semibold whitespace-nowrap">
                 Đã sao chép STK
               </span>
             </>
@@ -150,10 +151,11 @@ export default function GiftModal({
           )}
         </button>
 
-        <p className="text-[10px] text-wedding-subtext font-light leading-relaxed">
+        <p className="text-sm text-wedding-subtext leading-relaxed">
           Quét mã QR qua ứng dụng ngân hàng hoặc ví điện tử bất kỳ
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

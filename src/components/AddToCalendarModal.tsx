@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import React, { useEffect, useState } from "react";
 import {
   CalendarHeart,
@@ -108,14 +109,14 @@ export default function AddToCalendarModal({
   const showGoogle = showAllOptions || isAndroid || isMac || isWindows || device === "other";
   const showICS = showAllOptions || isAndroid || isWindows || device === "other";
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-safe:fade-in duration-200"
+      className="fixed inset-0 z-[60] bg-[#2c1418]/60 flex items-end sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-safe:fade-in duration-200"
     >
       <div className="w-full sm:max-w-[420px] bg-wedding-parchment rounded-t-[28px] sm:rounded-3xl p-5 pt-4 pb-6 sm:p-6 shadow-lg border border-wedding-softpink/60 relative text-left motion-safe:animate-in motion-safe:slide-in-from-bottom-6 sm:motion-safe:zoom-in-95 duration-250">
         {/* Mobile Pull Handle Indicator */}
@@ -135,7 +136,7 @@ export default function AddToCalendarModal({
         <div className="text-center mb-3 pr-6 sm:pr-0">
           <div className="flex items-center justify-center gap-1.5 mb-1 text-wedding-burgundy">
             <span className="h-[1px] w-6 bg-wedding-burgundy/30" />
-            <span className="font-serif-luxury text-xs text-wedding-burgundy font-medium">
+            <span className="font-serif-luxury text-[15px] text-wedding-burgundy font-medium">
               Lưu Ngày Cưới
             </span>
             <span className="h-[1px] w-6 bg-wedding-burgundy/30" />
@@ -145,13 +146,13 @@ export default function AddToCalendarModal({
             Đã Lưu Ngày Cưới Vào Lịch
           </h3>
 
-          <p className="font-serif-luxury italic text-xs text-wedding-burgundy/80 mt-0.5">
-            {weddingCalendarEvent.coupleNames} · 15.12.2026
+          <p className="font-serif-luxury italic text-[15px] text-wedding-burgundy/80 mt-0.5">
+            {weddingCalendarEvent.coupleNames} · 17.04.2027
           </p>
         </div>
 
         {/* Device Detection Status Pill */}
-        <div className="bg-wedding-bg rounded-2xl p-3 mb-3 border border-wedding-softpink/40 text-xs text-wedding-ink">
+        <div className="bg-wedding-bg rounded-2xl p-3 mb-3 border border-wedding-softpink/40 text-[15px] text-wedding-ink">
           <div className="flex items-center gap-2 text-wedding-royalwine font-semibold mb-1">
             <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             <span>
@@ -162,7 +163,7 @@ export default function AddToCalendarModal({
             </span>
           </div>
 
-          <p className="text-[11px] text-wedding-subtext leading-relaxed">
+          <p className="text-sm text-wedding-subtext leading-relaxed">
             {isIPhone &&
               "File lịch đã được gửi tới máy. Nếu màn hình Lịch Apple chưa tự mở, bạn có thể nhấn nút Lịch Apple bên dưới để mở lại nhé!"}
             {isMac &&
@@ -177,18 +178,18 @@ export default function AddToCalendarModal({
         </div>
 
         {/* Event Quick Info Card */}
-        <div className="bg-wedding-bg rounded-2xl p-3 mb-3.5 border border-wedding-softpink/40 text-xs text-wedding-ink space-y-1.5">
+        <div className="bg-wedding-bg rounded-2xl p-3 mb-3.5 border border-wedding-softpink/40 text-[15px] text-wedding-ink space-y-1.5">
           <div className="flex items-center gap-2 text-wedding-royalwine font-medium">
             <Clock className="w-3.5 h-3.5 text-wedding-burgundy flex-shrink-0" />
-            <span>10:30 Thứ Ba · Ngày 15 Tháng 12, 2026</span>
+            <span>10:30 Thứ Bảy · Ngày 17 Tháng 4, 2027</span>
           </div>
           <div className="flex items-start gap-2 text-wedding-subtext">
             <MapPin className="w-3.5 h-3.5 text-wedding-burgundy flex-shrink-0 mt-0.5" />
             <span className="leading-snug">{weddingCalendarEvent.location}</span>
           </div>
-          <div className="flex items-center gap-2 pt-1 border-t border-wedding-softpink/40 text-[11px] text-wedding-royalwine">
+          <div className="flex items-center gap-2 pt-1 border-t border-wedding-softpink/40 text-sm text-wedding-royalwine">
             <Bell className="w-3 h-3 text-wedding-burgundy flex-shrink-0" />
-            <span>Tự động đặt chuông nhắc trước 1 ngày (14.12.2026)</span>
+            <span>Tự động đặt chuông nhắc trước 1 ngày (16.04.2027)</span>
           </div>
         </div>
 
@@ -206,22 +207,22 @@ export default function AddToCalendarModal({
                   <Apple className="w-4 h-4 fill-current" />
                 </div>
                 <div>
-                  <div className="font-serif-luxury font-bold text-xs sm:text-[13px] text-wedding-ink">
+                  <div className="font-serif-luxury font-bold text-[15px] text-wedding-ink">
                     {isIPhone ? "Apple Calendar (Lịch iPhone)" : "Apple Calendar"}
                   </div>
-                  <div className="text-[10px] text-wedding-subtext">
+                  <div className="text-[13px] text-wedding-subtext">
                     {isIPhone ? "Chạm để mở và lưu vào Lịch iPhone" : "Dành cho macOS & iOS"}
                   </div>
                 </div>
               </div>
 
               {actionFeedback === "apple" ? (
-                <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-md whitespace-nowrap">
+                <span className="flex items-center gap-1 text-[13px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-md whitespace-nowrap">
                   <Check className="w-3 h-3" />
                   Đang mở
                 </span>
               ) : (
-                <span className="text-[11px] font-medium text-wedding-burgundy bg-white px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
+                <span className="text-sm font-medium text-wedding-burgundy bg-white px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
                   {isIPhone ? "Mở lịch" : "Mở lại"}
                 </span>
               )}
@@ -244,16 +245,16 @@ export default function AddToCalendarModal({
                   <CalendarPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="font-serif-luxury font-bold text-xs sm:text-[13px] text-wedding-ink">
+                  <div className="font-serif-luxury font-bold text-[15px] text-wedding-ink">
                     Google Calendar
                   </div>
-                  <div className="text-[10px] text-wedding-subtext whitespace-nowrap">
+                  <div className="text-[13px] text-wedding-subtext whitespace-nowrap">
                     Đồng bộ Google
                   </div>
                 </div>
               </div>
 
-              <span className="text-[11px] font-medium text-wedding-burgundy bg-wedding-bg px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
+              <span className="text-sm font-medium text-wedding-burgundy bg-wedding-bg px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
                 Mở link
               </span>
             </button>
@@ -271,22 +272,22 @@ export default function AddToCalendarModal({
                   <Download className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="font-serif-luxury font-bold text-xs sm:text-[13px] text-wedding-ink">
+                  <div className="font-serif-luxury font-bold text-[15px] text-wedding-ink">
                     {isAndroid ? "Lịch hệ thống Android (.ics)" : "Tải file Lịch (.ics)"}
                   </div>
-                  <div className="text-[10px] text-wedding-subtext">
+                  <div className="text-[13px] text-wedding-subtext">
                     {isAndroid ? "Lưu vào Lịch máy / Samsung" : "Dành cho Outlook & Desktop"}
                   </div>
                 </div>
               </div>
 
               {actionFeedback === "ics" ? (
-                <span className="flex items-center gap-1 text-[10px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-md whitespace-nowrap">
+                <span className="flex items-center gap-1 text-[13px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-md whitespace-nowrap">
                   <Check className="w-3 h-3" />
                   Đã tải
                 </span>
               ) : (
-                <span className="text-[11px] font-medium text-wedding-burgundy bg-wedding-bg px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
+                <span className="text-sm font-medium text-wedding-burgundy bg-wedding-bg px-2 py-0.5 rounded-md border border-wedding-softpink/40 whitespace-nowrap">
                   Tải lại
                 </span>
               )}
@@ -300,7 +301,7 @@ export default function AddToCalendarModal({
             <button
               type="button"
               onClick={() => setShowAllOptions(true)}
-              className="text-[11px] text-wedding-burgundy/80 hover:text-wedding-royalwine underline motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="text-sm text-wedding-burgundy/80 hover:text-wedding-royalwine underline motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               Tùy chọn lịch khác
             </button>
@@ -312,12 +313,13 @@ export default function AddToCalendarModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full bg-wedding-royalwine hover:bg-wedding-darkred text-white text-xs font-serif-luxury font-medium py-2.5 rounded-full shadow-md motion-safe:transition-colors duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="btn btn-satin w-full"
           >
             Đóng
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

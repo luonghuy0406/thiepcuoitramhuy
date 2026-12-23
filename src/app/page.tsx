@@ -10,7 +10,6 @@ import CountdownSection from "@/components/CountdownSection";
 import GallerySection from "@/components/GallerySection";
 import RsvpSection from "@/components/RsvpSection";
 import ThankYouSection from "@/components/ThankYouSection";
-import SectionDivider from "@/components/SectionDivider";
 import FloatingToolbar from "@/components/FloatingToolbar";
 
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -95,22 +94,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Optimize mobile screen snap: enable gentle snap during manual browsing, disable during auto-scroll
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      if (isAutoScrolling) {
-        document.documentElement.style.scrollSnapType = "none";
-      } else {
-        document.documentElement.style.scrollSnapType = "y proximity";
-      }
-    }
-    return () => {
-      if (typeof document !== "undefined") {
-        document.documentElement.style.scrollSnapType = "";
-      }
-    };
-  }, [isAutoScrolling]);
-
   // Stop auto-scroll and remove user interaction listeners
   const stopAutoScroll = useCallback(() => {
     if (!autoScrollActiveRef.current) return;
@@ -160,7 +143,8 @@ export default function Home() {
 
     let startTime: number | null = null;
     let lastTime: number | null = null;
-    const targetSpeed = 50; // 50 pixels per second (thư thái, nhẹ nhàng, dễ đọc)
+    let pos = window.scrollY; // cộng dồn phần lẻ, nếu không trình duyệt làm tròn về 0 và trang đứng yên
+    const targetSpeed = 42; // 42 pixel mỗi giây (thư thái, dễ đọc)
 
     const step = (now: number) => {
       if (!autoScrollActiveRef.current) return;
@@ -172,8 +156,8 @@ export default function Home() {
       const delta = (now - lastTime) / 1000;
       lastTime = now;
 
-      // Smooth ease-in acceleration for the first 1.5 seconds
-      const easeFactor = Math.min(elapsed / 1.5, 1);
+      // Smooth ease-in acceleration for the first 3 seconds
+      const easeFactor = Math.min(elapsed / 3, 1);
       const currentSpeed = targetSpeed * easeFactor;
       const scrollStep = delta * currentSpeed;
 
@@ -185,7 +169,8 @@ export default function Home() {
         return;
       }
 
-      window.scrollBy({ top: scrollStep, behavior: "instant" });
+      pos += scrollStep;
+      window.scrollTo({ top: pos, behavior: "instant" });
       rafIdRef.current = requestAnimationFrame(step);
     };
 
@@ -228,12 +213,12 @@ export default function Home() {
     if (content) {
       gsap.fromTo(
         content,
-        { scale: 0.88, opacity: 0.65, transformOrigin: "top center" },
+        { scale: 0.94, opacity: 0.4, transformOrigin: "top center" },
         {
           scale: 1,
           opacity: 1,
-          duration: 2.3,
-          delay: 0.35,
+          duration: 3,
+          delay: 2,
           ease: "power2.out",
         }
       );
@@ -255,10 +240,11 @@ export default function Home() {
     // Reset to top cleanly
     window.scrollTo({ top: 0, behavior: "instant" });
 
-    // Begin slow cinematic auto-scroll after user enjoys the hero section (3.5s)
+    // Begin slow cinematic auto-scroll after user enjoys the hero section (6.5s)
     setTimeout(() => {
-      startAutoScroll();
-    }, 3500);
+      const still = window.scrollY < 8;
+      if (still && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) startAutoScroll();
+    }, 6500);
   };
 
   useEffect(() => {
@@ -276,14 +262,14 @@ export default function Home() {
   return (
     <main className="relative w-full pb-0">
       {/* Rose-Gold Scroll Progress Indicator at Top */}
-      <div className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-black/10 pointer-events-none">
+      <div className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none">
         <div
-          className="h-full w-full bg-gradient-to-r from-wedding-softpink via-wedding-rose to-wedding-burgundy origin-left motion-safe:transition-transform duration-100 ease-out shadow-xs"
+          className="h-full w-full bg-gradient-to-r from-wedding-softpink via-wedding-rose to-wedding-burgundy origin-left"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
 
-      {/* Gentle Floating Rose Petals in Background */}
+      {/* Cánh hoa rơi chậm trên toàn khung hình */}
       <PetalsCanvas />
 
       {/* Floating Audio Player (Top Right) */}
@@ -303,7 +289,6 @@ export default function Home() {
         <HeroSection isOpeningTriggered={openingStarted || envelopeOpened} />
         <FormalInvitationSection />
         <CountdownSection />
-        <SectionDivider variant={1} className="w-full my-4 sm:my-6 px-0" />
         <GallerySection />
         <RsvpSection />
         <ThankYouSection />

@@ -35,8 +35,8 @@ export const weddingCalendarEvent: WeddingCalendarEventConfig = {
   title: `Lễ Vu Quy: ${weddingData.bride.shortName} & ${weddingData.groom.shortName}`,
   brideName: weddingData.bride.fullName,
   groomName: weddingData.groom.fullName,
-  startDate: weddingData.event.dateISO, // "2026-12-15T10:30:00+07:00"
-  endDate: "2026-12-15T13:30:00+07:00", // Tiệc mừng khoảng 3 tiếng
+  startDate: weddingData.event.dateISO, // "2027-04-17T10:30:00+07:00"
+  endDate: "2027-04-17T13:30:00+07:00", // Tiệc mừng khoảng 3 tiếng
   venueName: weddingData.event.venueName,
   venueAddress: weddingData.event.venueAddress,
   location: `${weddingData.event.venueName}, ${weddingData.event.venueAddress}`,
@@ -47,12 +47,12 @@ export const weddingCalendarEvent: WeddingCalendarEventConfig = {
     `• Địa chỉ: ${weddingData.event.venueAddress}\n\n` +
     `Sự hiện diện của quý khách là niềm vinh dự to lớn cho gia đình chúng tôi!`,
   reminderMinutes: 1440, // Nhắc nhở trước 1 ngày
-  fileName: "Dam-Cuoi-Huy-Tram-15-12-2026.ics",
+  fileName: "Dam-Cuoi-Huy-Tram-17-04-2027.ics",
 };
 
 /**
  * Chuyển đổi định dạng ISO string sang định dạng UTC dùng cho Google Calendar và file .ics
- * Ví dụ: 2026-12-15T10:30:00+07:00 -> 20261215T033000Z
+ * Ví dụ: 2027-04-17T10:30:00+07:00 -> 20270417T033000Z
  */
 export const formatToUTC = (dateStr: string): string => {
   const d = new Date(dateStr);
@@ -89,7 +89,7 @@ export const generateICSContent = (
   const startUTC = formatToUTC(config.startDate);
   const endUTC = formatToUTC(config.endDate);
   const nowUTC = formatToUTC(new Date().toISOString());
-  const uid = `wedding-huy-tram-20261215-${Date.now()}@cinelove.vn`;
+  const uid = `wedding-huy-tram-20270417-${Date.now()}@cinelove.vn`;
 
   // Escape các ký tự đặc biệt theo chuẩn RFC 5545
   const cleanDescription = config.description

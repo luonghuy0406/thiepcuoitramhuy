@@ -117,18 +117,18 @@ export const weddingData: WeddingData = {
     title: "Tiệc Mừng Lễ Vu Quy",
     subtitle: "WEDDING INVITATION",
     ceremonyType: "LỄ VU QUY",
-    dateISO: "2026-12-15T10:30:00+07:00",
-    dateDisplay: "15 Tháng 12 Năm 2026",
-    dayOfWeek: "Thứ Năm",
-    day: 15,
-    month: 12,
-    year: 2026,
+    dateISO: "2027-04-17T10:30:00+07:00",
+    dateDisplay: "17 Tháng 4 Năm 2027",
+    dayOfWeek: "Thứ Bảy",
+    day: 17,
+    month: 4,
+    year: 2027,
     time: "10:30",
-    lunarDate: "Ngày 17 Tháng 11 Năm Bính Ngọ",
-    lunarDateDisplay: "Tức ngày 17 tháng 11 năm Bính Ngọ",
-    venueName: "TRỐNG ĐỒNG PALACE",
-    venueAddress: "18A Lý Văn Phúc, P. Ô Chợ Dừa, TP. Hà Nội",
-    mapQuery: "Trống Đồng Palace, 18A Lý Văn Phúc, Đống Đa, Hà Nội",
+    lunarDate: "Ngày 11 Tháng 3 Năm Đinh Mùi",
+    lunarDateDisplay: "Tức ngày 11 tháng 3 năm Đinh Mùi",
+    venueName: "NHÀ HÀNG TIỆC CƯỚI TRẦU CAU 2",
+    venueAddress: "Đường Lê Lợi, Quy Nhơn, Gia Lai",
+    mapQuery: "Nhà hàng tiệc cưới Trầu Cau 2, Đường Lê Lợi, Quy Nhơn, Gia Lai",
   },
   timeline: [
     {
@@ -301,7 +301,7 @@ export const weddingData: WeddingData = {
   guestNotes: [
     {
       title: "Bãi Đỗ Xe Tiện Lợi",
-      description: "Bãi đỗ xe ô tô và xe máy rộng rãi, miễn phí ngay tại sảnh The Artisan.",
+      description: "Bãi đỗ xe ô tô và xe máy rộng rãi, miễn phí ngay tại nhà hàng.",
       icon: "car",
     },
     {

@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
+import { Great_Vibes, Playfair_Display, Quicksand } from "next/font/google";
 import "./globals.css";
+
+const script = Great_Vibes({ weight: "400", subsets: ["latin", "vietnamese"], variable: "--font-great-vibes" });
+const serif = Playfair_Display({ subsets: ["latin", "vietnamese"], style: ["normal", "italic"], variable: "--font-playfair" });
+const sans = Quicksand({ subsets: ["latin", "vietnamese"], variable: "--font-quicksand" });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -8,7 +13,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#7a1c1a",
+  themeColor: "#f6ece4",
 };
 
 export const metadata: Metadata = {
@@ -41,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className="scroll-smooth">
+    <html lang="vi" className={`${script.variable} ${serif.variable} ${sans.variable}`}>
       <head>
         <meta
           name="viewport"
@@ -51,7 +56,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="theme-color" content="#7a1c1a" />
+        <meta name="theme-color" content="#f6ece4" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -65,11 +70,11 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[#d8c5be] text-[#3b3232] flex justify-center selection:bg-[#e49696] selection:text-white antialiased">
+      <body className="min-h-screen bg-wedding-sand text-wedding-text flex justify-center selection:bg-wedding-rose selection:text-white antialiased">
         <div
-          className="w-full max-w-[500px] min-h-screen relative overflow-x-hidden shadow-2xl flex flex-col justify-between"
+          className="w-full max-w-[500px] min-h-screen relative overflow-x-clip shadow-soft flex flex-col justify-between"
           style={{
-            backgroundImage: "url('/assets/hoatiet/background_all.png')",
+            backgroundImage: "url('/assets/hoatiet/background_all.webp')",
             backgroundRepeat: "repeat",
             backgroundSize: "500px auto",
           }}
@@ -97,7 +102,7 @@ export default function RootLayout({
           {/* 2. HOẠ TIẾT ĐÁY THIỆP (End Flourish) - Đưa ra ngoài layout tổng, z-index dưới welcome */}
           <div
             id="layout-end-flourish"
-            className="w-full relative aspect-[660/378] -mt-6 sm:-mt-8 pointer-events-none select-none z-0 drop-shadow-xs flex-shrink-0"
+            className="w-full relative aspect-[660/378] mt-2 pointer-events-none select-none z-0 drop-shadow-xs flex-shrink-0"
           >
             <Image
               src="/assets/hoatiet/end_bg_crop-removebg-preview.png"

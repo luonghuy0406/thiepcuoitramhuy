@@ -1,32 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Quicksand:wght@300;400;500;600;700&family=Sacramento&family=Tangerine:wght@400;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-primary: #b16964;
-  --color-primary-dark: #8b2f30;
-  --color-royalwine: #7a1c1a;
-  --color-accent: #e49696;
-  --color-softpink: #dfbaba;
-  --color-blush: #fcd5ce;
-  --color-gold: #d4af37;
-  --color-goldlight: #f5d082;
-  --color-bg: #f9f1ef;
-  --color-parchment: #fffdfa;
-  --color-sand: #dbc8c1;
-  --color-ink: #2b2727;
-  --color-text: #3b3232;
-  --color-subtext: #666666;
+  --color-primary: #97484f;
 }
 
 html,
 body {
   overflow-x: clip;
-  background-color: var(--color-sand);
-  color: var(--color-text);
-  font-family: 'Quicksand', sans-serif;
+  background-color: #eadbd2;
+  color: #4a3336;
+  font-family: var(--font-quicksand), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -42,36 +27,153 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-.font-script {
-  font-family: 'Great Vibes', 'Alex Brush', cursive;
-}
-
-.font-allura {
-  font-family: 'Allura', 'Great Vibes', 'Alex Brush', 'Dancing Script', cursive;
-}
-
-.font-great-vibes {
-  font-family: 'Great Vibes', 'Allura', 'Alex Brush', 'Dancing Script', cursive;
-}
-
+.font-script,
+.font-allura,
+.font-great-vibes,
 .font-calligraphy {
-  font-family: 'Great Vibes', 'Dancing Script', 'Alex Brush', cursive;
+  font-family: var(--font-great-vibes), cursive;
 }
-
-.font-serif-luxury {
-  font-family: 'Playfair Display', serif;
-}
-
-.font-cinzel {
-  font-family: 'Cinzel', 'Playfair Display', serif;
-}
-
-.font-bodoni {
-  font-family: 'Bodoni Moda', 'Playfair Display', serif;
-}
-
+.font-serif-luxury,
+.font-cinzel,
+.font-bodoni,
 .font-cormorant {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-playfair), serif;
+}
+
+/* Mặt giấy ngà đặt trên nền giấy hoa văn */
+.card {
+  background: linear-gradient(rgb(255 252 247 / 0.88), rgb(255 248 242 / 0.88));
+  border: 1px solid #ecd2ca;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -22px rgb(120 60 62 / 0.4);
+}
+
+/* Nút: lụa satin như chiếc nơ, hoặc viền mảnh */
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 10px 28px;
+  border-radius: 99px;
+  font-family: var(--font-playfair), serif;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.4s, background-color 0.4s;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.65;
+}
+.btn-satin {
+  color: #fffaf5;
+  background: linear-gradient(165deg, #b4646a, #974a51 48%, #a5575e 72%, #8a4048);
+  box-shadow: 0 10px 22px -12px rgb(120 50 58 / 0.8);
+}
+.btn-satin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 236 230 / 0.42) 50%, transparent 62%);
+  transform: translateX(-100%);
+}
+.btn-line {
+  color: #974a51;
+  border: 1px solid #d3a09c;
+  background: rgb(255 252 247 / 0.6);
+}
+
+.arch-frame {
+  padding: 8px;
+  border: 1px solid #dcb5ac;
+  border-radius: 228px 228px 24px 24px;
+}
+
+.scroll-cue {
+  display: block;
+  width: 1px;
+  height: 30px;
+  margin: 12px auto 0;
+  background: linear-gradient(#fff, #fff) no-repeat 0 0 / 1px 40%;
+  background-color: rgb(255 255 255 / 0.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-satin::after {
+    animation: sheen 7s ease-in-out infinite;
+  }
+  .scroll-cue {
+    animation: cue 2.8s ease-in-out infinite;
+  }
+  .tick {
+    animation: tick 0.7s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .heart-ring {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #cf8d90;
+    animation: ring 3.6s ease-out infinite;
+  }
+  .heart-beat {
+    animation: beat 3.4s ease-in-out infinite;
+  }
+  .photo img {
+    transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .photo:hover img {
+      transform: scale(1.04);
+    }
+  }
+}
+@keyframes sheen {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+  85%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes cue {
+  0% {
+    background-position: 0 -14px;
+  }
+  70%,
+  100% {
+    background-position: 0 32px;
+  }
+}
+@keyframes tick {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(0.75);
+    opacity: 0.9;
+  }
+  70%,
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.09);
+  }
 }
 
 /* Custom wedding envelope 3D styling */

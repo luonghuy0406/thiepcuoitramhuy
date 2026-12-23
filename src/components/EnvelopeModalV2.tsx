@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
+import { useGuestName } from "@/lib/guest";
 
 interface EnvelopeModalProps {
   onStart?: () => void;
@@ -50,6 +51,7 @@ function createShader(gl: WebGLRenderingContext, type: number, source: string) {
 }
 
 export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: EnvelopeModalProps) {
+  const guest = useGuestName();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isRemoved, setIsRemoved] = useState(false);
 
@@ -76,8 +78,8 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     if (containerRef.current) {
       gsap.to(containerRef.current, {
         opacity: 0,
-        duration: 0.6,
-        ease: "power2.out",
+        duration: 1,
+        ease: "power1.inOut",
         onComplete: () => {
           setIsRemoved(true);
           onOpened();
@@ -104,7 +106,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
       gsap.to(captionRef.current, {
         opacity: 0,
         y: -10,
-        duration: 0.35,
+        duration: 0.8,
         ease: "power2.out",
       });
     }
@@ -123,7 +125,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
       gsap.to(backdropRef.current, {
         opacity: 0,
         duration: 0.8,
-        delay: 0.45,
+        delay: 2,
         ease: "power2.out",
       });
     }
@@ -131,6 +133,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     // 4. Play the gatefold opening video
     const video = videoRef.current;
     if (video) {
+      video.playbackRate = 0.85; // mở chậm, khoan thai
       video.play().catch((err) => {
         console.warn("Video playback error, skipping to site:", err);
         triggerFadeOut();
@@ -220,29 +223,18 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
         }
       }
 
-      // Calculate scale & offset (contain aspect ratio)
+      // Cao vừa khít màn hình; máy dọc thì phủ kín, không hở dải trên dưới
       const cW = canvas.clientWidth || 1;
       const cH = canvas.clientHeight || 1;
       const screenAspect = cW / cH;
 
       let scaleX = 1;
-      let scaleY = 1;
+      const scaleY = 1;
       let offsetX = 0;
-      let offsetY = 0;
+      const offsetY = 0;
 
-      if (screenAspect < aspect) {
-        // Taller screen (mobile portrait)
-        scaleX = 1;
-        scaleY = (cW / aspect) / cH;
-        offsetX = 0;
-        offsetY = (1 - scaleY) / 2;
-      } else {
-        // Wider screen (desktop / tablet)
-        scaleY = 1;
-        scaleX = (cH * aspect) / cW;
-        offsetX = (1 - scaleX) / 2;
-        offsetY = 0;
-      }
+      scaleX = aspect / screenAspect;
+      offsetX = (1 - scaleX) / 2;
 
       gl.uniform2f(uScaleLoc, scaleX, scaleY);
       gl.uniform2f(uOffsetLoc, offsetX, offsetY);
@@ -262,15 +254,15 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     video.addEventListener("loadeddata", handleLoadedData);
     video.addEventListener("canplay", handleLoadedData);
 
-    // When video doors open to wide view (around 1.45s) & when fully open (around 2.5s)
+    // When video doors open to wide view (khoảng 2.7s) và khi mở hết (4.3s)
     const handleTimeUpdate = () => {
-      // Khi 2 cánh cửa đã mở rộng rõ ràng (1.45s), kích hoạt hiệu ứng chữ xuất hiện khoan thai
-      if (video.currentTime >= 1.45 && !hasRevealedRef.current) {
+      // Khi 2 cánh cửa đã mở rộng rõ ràng (2.7s), kích hoạt hiệu ứng chữ xuất hiện khoan thai
+      if (video.currentTime >= 2.7 && !hasRevealedRef.current) {
         hasRevealedRef.current = true;
         onReveal?.();
       }
 
-      if (video.currentTime >= 2.5 || video.ended) {
+      if (video.currentTime >= 4.3 || video.ended) {
         triggerFadeOut();
       }
     };
@@ -301,7 +293,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     <div
       ref={containerRef}
       onClick={handleOpen}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center cursor-pointer select-none overflow-hidden"
     >
       {/* Ambient Backdrop (Fades out when doors swing open to reveal site) */}
       <div
@@ -327,11 +319,11 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
         ref={posterRef}
         className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center"
       >
-        <div className="relative w-full h-full max-w-[calc(100vh*608/1080)] max-h-[calc(100vw*1080/608)] aspect-[608/1080] flex items-center justify-center">
+        <div className="relative h-full aspect-[608/1080] flex-shrink-0">
           <img
             src="/assets/envelope-poster.jpg"
             alt="Bìa thiệp cưới"
-            className="w-full h-full object-contain pointer-events-none select-none"
+            className="w-full h-full object-cover pointer-events-none select-none"
             loading="eager"
             decoding="sync"
           />
@@ -354,13 +346,13 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
         ref={captionRef}
         className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center"
       >
-        {/* Khung căn chỉnh khớp 100% với tỉ lệ khung hình bìa thiệp video (608 / 1080) */}
-        <div className="relative w-full h-full max-w-[calc(100vh*608/1080)] max-h-[calc(100vw*1080/608)] aspect-[608/1080] flex flex-col justify-end items-center pointer-events-none pb-[6%] sm:pb-[7%]">
-          <div className="flex flex-col items-center">
-            <p className="text-sm sm:text-base font-serif-luxury font-medium text-wedding-parchment drop-shadow-md motion-safe:animate-pulse whitespace-nowrap">
-              Chạm để mở thiệp
+        <div className="absolute inset-x-6 bottom-[calc(6%+env(safe-area-inset-bottom))] flex flex-col items-center gap-4">
+          {guest && (
+            <p className="bg-wedding-parchment/90 rounded-full px-5 py-1.5 font-serif-luxury text-[15px] text-wedding-text">
+              Thân gửi <b className="text-wedding-royalwine">{guest}</b>
             </p>
-          </div>
+          )}
+          <button type="button" className="btn btn-satin pointer-events-auto">Chạm để mở thiệp</button>
         </div>
       </div>
     </div>
