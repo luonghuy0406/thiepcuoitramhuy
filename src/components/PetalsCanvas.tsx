@@ -2,6 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
+/** Tung một nắm cánh hoa từ điểm (x, y) trên màn hình */
+export const tossPetals = (x: number, y: number, n = 24) =>
+  window.dispatchEvent(new CustomEvent("petals", { detail: { x, y, n } }));
+
 /** Cánh hoa lụa rơi chậm trên toàn khung hình, vừa rơi vừa lật mặt; cánh xa nhỏ, mờ và chậm hơn cánh gần */
 export default function PetalsCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -32,34 +36,69 @@ export default function PetalsCanvas() {
       x: rnd(0, w), y: rnd(-h * 0.1, h), s: 6 + z * 10, vy: 14 + z * 20, a: 0.4 + z * 0.35, sway: rnd(14, 34), p: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-0.35, 0.35), t: tones[Math.floor(rnd(0, 3))],
     }));
 
+    let burst: { x: number; y: number; vx: number; vy: number; s: number; r: number; p: number; life: number; t: string[] }[] = [];
+    const toss = (e: Event) => {
+      const { x, y, n } = (e as CustomEvent<{ x: number; y: number; n: number }>).detail;
+      for (let i = 0; i < n && burst.length < 90; i++) {
+        const a = rnd(0, 6.28);
+        const v = rnd(50, 330);
+        burst.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, s: rnd(6, 15), r: rnd(0, 6.28), p: rnd(0, 6.28), life: rnd(4, 6.5), t: tones[Math.floor(rnd(0, 3))] });
+      }
+    };
+    window.addEventListener("petals", toss);
+
+    const petal = (x: number, y: number, s: number, r: number, p: number, alpha: number, t: string[]) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(r + Math.sin(p) * 0.5);
+      ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p * 0.9)), 1);
+      const g = ctx.createLinearGradient(0, -s, 0, s);
+      g.addColorStop(0, t[0]);
+      g.addColorStop(1, t[1]);
+      ctx.fillStyle = g;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(-s * 1.05, s * 0.25, -s * 0.75, -s, -s * 0.08, -s * 0.78);
+      ctx.bezierCurveTo(s * 0.6, -s * 1.1, s * 1.05, s * 0.2, 0, s);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    let lastY = window.scrollY;
+    let wind = 0;
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       ctx.clearRect(0, 0, w, h);
+      // cuộn trang tạo gió: cánh gần bị cuốn theo nhiều hơn cánh xa
+      const moved = Math.max(-120, Math.min(120, window.scrollY - lastY));
+      lastY = window.scrollY;
+      wind += (moved - wind) * 0.12;
       for (const f of petals) {
-        f.y += f.vy * dt;
-        f.p += dt * 0.55;
-        f.r += f.vr * dt;
+        f.y += f.vy * dt - wind * f.a * 0.55;
+        f.p += dt * 0.55 + Math.abs(wind) * 0.004;
+        f.r += f.vr * dt + wind * 0.0025;
         if (f.y > h + 30) {
           f.y = -30;
           f.x = rnd(0, w);
+        } else if (f.y < -40) {
+          f.y = h + 25;
+          f.x = rnd(0, w);
         }
-        ctx.save();
-        ctx.translate(f.x + Math.sin(f.p) * f.sway, f.y);
-        ctx.rotate(f.r + Math.sin(f.p) * 0.5);
-        ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(f.p * 0.9)), 1);
-        const g = ctx.createLinearGradient(0, -f.s, 0, f.s);
-        g.addColorStop(0, f.t[0]);
-        g.addColorStop(1, f.t[1]);
-        ctx.fillStyle = g;
-        ctx.globalAlpha = f.a;
-        ctx.beginPath();
-        ctx.moveTo(0, f.s);
-        ctx.bezierCurveTo(-f.s * 1.05, f.s * 0.25, -f.s * 0.75, -f.s, -f.s * 0.08, -f.s * 0.78);
-        ctx.bezierCurveTo(f.s * 0.6, -f.s * 1.1, f.s * 1.05, f.s * 0.2, 0, f.s);
-        ctx.fill();
-        ctx.restore();
+        petal(f.x + Math.sin(f.p) * f.sway, f.y, f.s, f.r, f.p, f.a, f.t);
+      }
+      burst = burst.filter((b) => (b.life -= dt) > 0 && b.y < h + 40);
+      for (const b of burst) {
+        const drag = Math.exp(-dt * 1.5);
+        b.vx *= drag;
+        b.vy = b.vy * drag + 62 * dt;
+        b.p += dt * 1.1;
+        b.x += (b.vx + Math.sin(b.p) * 18) * dt;
+        b.y += b.vy * dt - wind * 0.4;
+        b.r += dt * 0.5;
+        petal(b.x, b.y, b.s, b.r, b.p, 0.85 * Math.min(1, b.life / 1.5), b.t);
       }
     };
     const run = () => {
@@ -73,6 +112,7 @@ export default function PetalsCanvas() {
     document.addEventListener("visibilitychange", run);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("petals", toss);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", run);
     };

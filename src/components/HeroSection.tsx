@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { weddingData } from "@/data/wedding-data";
 import { useReveal } from "@/lib/useReveal";
 
@@ -13,6 +14,7 @@ interface HeroSectionProps {
 export default function HeroSection({ isOpeningTriggered = true }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const archRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
 
   useReveal(sectionRef, isOpeningTriggered);
@@ -31,6 +33,20 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
     });
     return () => mm.revert();
   }, [isOpeningTriggered]);
+
+  // Cuộn đi thì vòm ảnh lùi vào sâu, nhường chỗ cho tấm thiệp trồi lên
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        stageRef.current,
+        { scale: 1, rotationX: 0, transformPerspective: 1100, transformOrigin: "50% 100%" },
+        { scale: 0.82, rotationX: 10, ease: "none", scrollTrigger: { trigger: sectionRef.current, start: "35% top", end: "bottom top", scrub: 1 } }
+      );
+    });
+    return () => mm.revert();
+  }, []);
 
   return (
     <section
@@ -57,7 +73,7 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
         </div>
       </div>
 
-      <div className="w-full flex-1 min-h-0 relative mt-2">
+      <div ref={stageRef} className="w-full flex-1 min-h-0 relative mt-2">
         <div ref={archRef} className="relative w-full h-full rounded-t-[250px] overflow-hidden bg-wedding-softpink">
           <div ref={zoomRef} className="absolute inset-0">
             <div data-px="5" className="absolute inset-x-0 -inset-y-[6%]">

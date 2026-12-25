@@ -6,6 +6,7 @@ import { CalendarHeart } from "lucide-react";
 import { weddingData } from "@/data/wedding-data";
 import SectionDivider from "@/components/SectionDivider";
 import { useReveal } from "@/lib/useReveal";
+import { tossPetals } from "@/components/PetalsCanvas";
 import AddToCalendarModal from "@/components/AddToCalendarModal";
 import {
   addToCalendarByDevice,
@@ -44,6 +45,28 @@ export default function CountdownSection() {
 
   // Initialize countdown state immediately to avoid 00:00:00 flash
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft);
+
+  // Khi trái tim ngày cưới hiện ra thì tung một nắm cánh hoa từ đó
+  const heartRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        timer = setTimeout(() => {
+          const r = heartRef.current?.getBoundingClientRect();
+          if (r) tossPetals(r.x + r.width / 2, r.y + r.height / 2, 22);
+        }, 1500);
+      },
+      { rootMargin: "0px 0px -15% 0px" }
+    );
+    if (heartRef.current) io.observe(heartRef.current);
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
 
   // Các ô ngày trong tháng cưới
   const { calendarCells, eventDay } = useMemo(() => {
@@ -127,7 +150,7 @@ export default function CountdownSection() {
             ))}
             {calendarCells.map((day, idx) =>
               day === eventDay ? (
-                <span key={idx} className="relative h-10 grid place-items-center">
+                <span key={idx} ref={heartRef} className="relative h-10 grid place-items-center">
                   <span className="heart-ring" aria-hidden="true" />
                   <span data-r="pop" data-d="0.9" className="absolute -inset-y-1.5 inset-x-0">
                     <Image src="/assets/hoatiet/tim.png" alt="" fill sizes="64px" className="object-contain" />

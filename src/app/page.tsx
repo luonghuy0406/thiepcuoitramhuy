@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import AudioPlayer from "@/components/AudioPlayer";
 import EnvelopeModal from "@/components/EnvelopeModal";
-import PetalsCanvas from "@/components/PetalsCanvas";
+import PetalsCanvas, { tossPetals } from "@/components/PetalsCanvas";
 import HeroSection from "@/components/HeroSection";
 import FormalInvitationSection from "@/components/FormalInvitationSection";
 import CountdownSection from "@/components/CountdownSection";
@@ -228,6 +228,7 @@ export default function Home() {
   const handleReveal = () => {
     // Kích hoạt hiệu ứng xuất hiện chữ đúng thời điểm cánh cửa phong bì mở ra và bắt đầu mờ đi
     setOpeningStarted(true);
+    tossPetals(window.innerWidth / 2, window.innerHeight * 0.45, 46);
   };
 
   const handleOpened = () => {

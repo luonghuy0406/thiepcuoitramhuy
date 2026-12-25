@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { weddingData } from "@/data/wedding-data";
@@ -15,7 +16,25 @@ export default function GallerySection() {
   const lightboxImageRef = useRef<HTMLDivElement>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
 
+  const panRef = useRef<HTMLDivElement>(null);
   useReveal(sectionRef);
+
+  // Ảnh toàn cảnh: khung nở ra kín màn hình, ống kính lia từ đoàn rước sang hai nhân vật chính
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const box = panRef.current!;
+      const [stage, img, text] = [".pan-stage", ".pan-img", ".pan-text"].map((q) => box.querySelector<HTMLElement>(q)!);
+      const reach = () => -(img.offsetWidth * 0.497 - stage.offsetWidth / 2);
+      gsap
+        .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: box, start: "top 60%", end: "bottom bottom", scrub: 1.2, invalidateOnRefresh: true } })
+        .fromTo(stage, { "--k": 0 }, { "--k": 1, duration: 0.5, ease: "sine.inOut" }, 0)
+        .fromTo(img, { x: 0, scale: 1.16 }, { x: reach, scale: 1, duration: 0.88, ease: "sine.inOut" }, 0)
+        .fromTo(text, { "--k": 0 }, { "--k": 1, duration: 0.3 }, 0.62);
+    });
+    return () => mm.revert();
+  }, []);
 
   // Keyboard navigation for Lightbox
   const handleKeyDown = useCallback(
@@ -94,10 +113,10 @@ export default function GallerySection() {
   };
 
   /** Khung ảnh bấm được; ảnh bên trong trôi chậm hơn khung */
-  const photo = (index: number, frame: string, children?: React.ReactNode, delay = 0) => (
+  const photo = (index: number, frame: string, children?: React.ReactNode, delay = 0, still = false) => (
     <button
       type="button"
-      data-r="photo"
+      data-r={still ? undefined : "photo"}
       data-d={delay}
       onClick={() => openPhoto(index)}
       aria-label={`Xem ảnh lớn: ${weddingData.gallery[index].alt}`}
@@ -111,10 +130,12 @@ export default function GallerySection() {
   );
   const shade = "absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4a1f28]/80 to-transparent text-white";
 
-  const polaroid = (index: number, caption: string, tilt: string, delay: number) => (
-    <div className={`${tilt} bg-white p-2 pb-3 rounded-lg shadow-soft`}>
-      {photo(index, "aspect-square rounded", undefined, delay)}
-      <p className="font-script whitespace-nowrap text-[min(5.5vw,23px)] leading-tight text-wedding-burgundy mt-2.5">{caption}</p>
+  const polaroid = (index: number, caption: string, tilt: string, side: "dealL" | "dealR", delay: number) => (
+    <div data-r={side} data-d={delay}>
+      <div className={`${tilt} bg-white p-2 pb-3 rounded-lg shadow-soft`}>
+        {photo(index, "aspect-square rounded", undefined, 0, true)}
+        <p className="font-script whitespace-nowrap text-[min(5.5vw,23px)] leading-tight text-wedding-burgundy mt-2.5">{caption}</p>
+      </div>
     </div>
   );
 
@@ -131,6 +152,7 @@ export default function GallerySection() {
 
       <div className="max-w-[460px] mx-auto space-y-4">
         <div className="arch-frame">
+          <span data-r="trace" className="arch-line" aria-hidden="true" />
           {photo(
             0,
             "aspect-[4/5] !rounded-t-[220px] rounded-b-2xl",
@@ -151,12 +173,19 @@ export default function GallerySection() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 py-3">
-          {polaroid(4, "Trâm & Huy", "-rotate-2", 0)}
-          {polaroid(3, "Chú rể Lương Huy", "rotate-2 translate-y-4", 0.25)}
+          {polaroid(4, "Trâm & Huy", "-rotate-2", "dealL", 0)}
+          {polaroid(3, "Chú rể Lương Huy", "rotate-2 translate-y-4", "dealR", 0.3)}
         </div>
 
-        <div className="-mx-4 pt-6">{photo(5, "aspect-[3/2]")}</div>
-        <p data-r="up" className="font-script text-[32px] leading-tight text-wedding-burgundy">Tình yêu nở hoa</p>
+        <div ref={panRef} className="pan -mx-4 !mt-2 !mb-12">
+          <button type="button" onClick={() => openPhoto(5)} aria-label={`Xem ảnh lớn: ${weddingData.gallery[5].alt}`} className="pan-stage">
+            <span className="pan-img">
+              <Image src={weddingData.gallery[5].src} alt="" fill sizes="(max-width: 500px) 330vw, 1400px" className="object-cover" />
+            </span>
+            <span className={`${shade} h-1/3 pan-shade`} />
+            <span className="pan-text font-script">Tình yêu nở hoa</span>
+          </button>
+        </div>
 
         <div className="grid grid-cols-2 gap-4 items-start pt-2">
           {photo(6, "aspect-[3/4] rounded-2xl")}

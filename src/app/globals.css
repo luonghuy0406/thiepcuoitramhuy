@@ -90,9 +90,35 @@ a:focus-visible {
 }
 
 .arch-frame {
+  position: relative;
   padding: 8px;
-  border: 1px solid #dcb5ac;
+}
+.arch-line {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #d3a09c;
   border-radius: 228px 228px 24px 24px;
+}
+
+/* Ảnh toàn cảnh; mặc định là ảnh ngang tĩnh */
+.pan-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  cursor: pointer;
+}
+.pan-img {
+  position: absolute;
+  inset: 0;
+}
+.pan-text {
+  position: absolute;
+  inset: auto 0 9%;
+  color: #fff;
+  font-size: min(11.5vw, 56px);
+  line-height: 1.2;
 }
 
 .scroll-cue {
@@ -105,6 +131,29 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .pan {
+    height: 200lvh;
+  }
+  .pan-stage {
+    --k: 0;
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    aspect-ratio: auto;
+    clip-path: inset(calc(15% * (1 - var(--k))) calc(5% * (1 - var(--k))) round calc(24px * (1 - var(--k))));
+  }
+  .pan-img {
+    inset: 0 auto 0 0;
+    width: 150lvh;
+    max-width: none;
+    transform-origin: 40% 50%;
+    will-change: transform;
+  }
+  .pan-text {
+    --k: 0;
+    bottom: 14%;
+    clip-path: inset(-30% calc(100% - 110% * var(--k)) -40% -6%);
+  }
   .btn-satin::after {
     animation: sheen 7s ease-in-out infinite;
   }

@@ -8,7 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  * Một nhịp chuyển động chung cho cả thiệp, khai báo ngay trên thẻ:
  *   data-r="up"     trồi nhẹ lên           data-r="write"  chữ hiện dần như đang viết
  *   data-r="draw"   vẽ ra từ giữa          data-r="photo"  ảnh hé mở từ dưới lên
- *   data-r="pop"    nở ra
+ *   data-r="pop"    nở ra                  data-r="trace"  viền chạy từ chân lên đỉnh
+ *   data-r="dealL"/"dealR"  ảnh lấy liền được thả xuống
  *   data-d="0.3"    trễ (giây)             data-px="8"     trôi chậm theo cuộn (± % chiều cao)
  */
 const cut = (t: number, x1: number, b: number, x2: number, round = "") => {
@@ -26,6 +27,16 @@ const FROM: Record<string, [gsap.TweenVars, gsap.TweenVars]> = {
   photo: [
     { "--k": 0, clipPath: cut(14, 9, 14, 9, " round 24px"), y: 46, autoAlpha: 0 },
     { "--k": 1, y: 0, autoAlpha: 1, duration: 2, ease: "power3.out" },
+  ],
+  trace: [{ "--k": 0, clipPath: "inset(calc(100% * (1 - var(--k))) -2px -2px -2px)" }, { "--k": 1, duration: 3, ease: "power2.inOut" }],
+  // ảnh lấy liền được thả xuống bàn, xoay về đúng chỗ
+  dealL: [
+    { x: -130, y: 150, rotation: -34, rotationY: 55, transformPerspective: 900, autoAlpha: 0 },
+    { x: 0, y: 0, rotation: 0, rotationY: 0, autoAlpha: 1, duration: 2.1, ease: "power3.out" },
+  ],
+  dealR: [
+    { x: 130, y: 190, rotation: 34, rotationY: -55, transformPerspective: 900, autoAlpha: 0 },
+    { x: 0, y: 0, rotation: 0, rotationY: 0, autoAlpha: 1, duration: 2.1, ease: "power3.out" },
   ],
   pop: [{ scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: "back.out(1.5)" }],
 };
