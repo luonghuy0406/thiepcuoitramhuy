@@ -33,7 +33,7 @@ export default function FormalInvitationSection() {
         {CORNERS.map((pos, i) => (
           <div key={pos} className={`absolute w-[72px] h-[72px] pointer-events-none ${pos}`}>
             <div data-r="pop" data-d={0.1 * i} className="relative w-full h-full">
-              <Image src="/assets/hoatiet/hoatiet_goc.png" alt="" fill sizes="72px" className="object-contain" />
+              <Image src="/assets/hoatiet/hoatiet_goc.webp" alt="" fill sizes="72px" className="object-contain" />
             </div>
           </div>
         ))}
@@ -46,7 +46,7 @@ export default function FormalInvitationSection() {
           <p className="font-serif-luxury text-[15px] text-wedding-subtext mt-1">đến chung vui cùng gia đình chúng tôi</p>
         </div>
 
-        <div data-r="up" className="grid grid-cols-[1fr_1px_1fr] gap-2 my-7 text-sm sm:text-[15px] leading-relaxed text-wedding-text">
+        <div data-r="up" className="grid grid-cols-[1fr_1px_1fr] gap-1.5 -mx-2.5 sm:mx-0 my-7 text-[clamp(12px,3.4vw,15px)] tracking-[-0.01em] whitespace-nowrap leading-relaxed text-wedding-text">
           {([["Nhà Gái", bride], ["Nhà Trai", groom]] as const).map(([label, p], i) => (
             <React.Fragment key={label}>
               {i === 1 && <span className="bg-wedding-softpink" />}

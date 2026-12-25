@@ -77,7 +77,7 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
         <div ref={archRef} className="relative w-full h-full rounded-t-[250px] overflow-hidden bg-wedding-softpink">
           <div ref={zoomRef} className="absolute inset-0">
             <div data-px="5" className="absolute inset-x-0 -inset-y-[6%]">
-              <Image src="/assets/hero-couple.jpg" alt="Ngọc Trâm và Lương Huy" fill priority sizes="500px" className="object-cover" />
+              <Image src="/assets/hero-couple.webp" alt="Ngọc Trâm và Lương Huy" fill priority sizes="500px" className="object-cover" />
             </div>
           </div>
           <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#4a1f28]/85 via-[#4a1f28]/35 to-transparent pointer-events-none" />

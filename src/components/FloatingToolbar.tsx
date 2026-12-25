@@ -46,6 +46,22 @@ export default function FloatingToolbar({
     }
   }, []);
 
+  // Nút tim mờ đi trong lúc cuộn để không che chữ, dừng lại thì rõ trở lại
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const onScroll = () => {
+      setScrolling(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setScrolling(false), 450);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
+  }, []);
+
   // Nút toàn màn hình chỉ hiện ở đầu trang, để không che nội dung khi đọc
   useEffect(() => {
     const onScroll = () => setAtTop(window.scrollY < 160);
@@ -238,6 +254,7 @@ export default function FloatingToolbar({
       )}
 
       {/* Heart Reaction with Badge */}
+      <div className={`transition-opacity duration-500 ${scrolling ? "opacity-35" : "opacity-100"}`}>
       <button
         type="button"
         ref={likeBtnRef}
@@ -253,6 +270,7 @@ export default function FloatingToolbar({
           {likes}
         </span>
       </button>
+      </div>
     </div>
   );
 }

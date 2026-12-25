@@ -49,7 +49,7 @@ export default function AudioPlayer({ autoPlayTrigger }: AudioPlayerProps) {
         ref={audioRef}
         src="/audio/wedding-music.mp3"
         loop
-        preload="auto"
+        preload="none"
       />
 
       <button

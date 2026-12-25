@@ -16,8 +16,14 @@ export const viewport: Viewport = {
   themeColor: "#f6ece4",
 };
 
+// Địa chỉ thật của trang, để ảnh xem trước hiện đúng khi gửi link qua Zalo, Facebook
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  "http://localhost:3000";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cinelove.me"),
+  metadataBase: new URL(siteUrl),
   title: "Lễ Vu Quy - Ngọc Trâm & Lương Huy | Thiệp cưới online",
   description: "Thiệp cưới Lễ Vu Quy của Bùi Huỳnh Ngọc Trâm & Nguyễn Lương Huy. Trân trọng kính mời quý khách tới chung vui!",
   keywords: ["thiệp cưới online", "Lễ Vu Quy", "Ngọc Trâm Lương Huy", "thiệp cưới 42", "Cinelove"],
@@ -31,7 +37,7 @@ export const metadata: Metadata = {
     description: "Trân trọng kính mời bạn đến chung vui cùng gia đình chúng tôi!",
     images: [
       {
-        url: "/assets/wedding-og-share.jpg",
+        url: "/assets/og-tram-huy.jpg",
         width: 1200,
         height: 630,
         alt: "Lễ Vu Quy Ngọc Trâm & Lương Huy",
@@ -86,7 +92,7 @@ export default function RootLayout({
             style={{ top: "-40px" }}
           >
             <Image
-              src="/assets/hoatiet/hero-removebg-preview.png"
+              src="/assets/hoatiet/hero-removebg-preview.webp"
               alt="Wedding Header Crest"
               fill
               priority
@@ -105,7 +111,7 @@ export default function RootLayout({
             className="w-full relative aspect-[660/378] mt-2 pointer-events-none select-none z-0 drop-shadow-xs flex-shrink-0"
           >
             <Image
-              src="/assets/hoatiet/end_bg_crop-removebg-preview.png"
+              src="/assets/hoatiet/end_bg_crop-removebg-preview.webp"
               alt="Wedding Footer Flourish"
               fill
               priority

@@ -16,7 +16,7 @@ export default function ThankYouSection() {
 
       <div className="max-w-[400px] mx-auto">
         <div data-r="pop" className="relative w-14 h-14 mx-auto mb-3">
-          <Image src="/assets/hoatiet/tim.png" alt="" fill sizes="56px" className="heart-beat object-contain" />
+          <Image src="/assets/hoatiet/tim.webp" alt="" fill sizes="56px" className="heart-beat object-contain" />
         </div>
         <h2 data-r="up" className="font-serif-luxury text-[28px] font-semibold text-wedding-royalwine">
           Lời Cảm Ơn

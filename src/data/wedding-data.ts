@@ -158,39 +158,39 @@ export const weddingData: WeddingData = {
   },
   gallery: [
     {
-      src: "/assets/gallery-01.jpg",
+      src: "/assets/gallery-01.webp",
       alt: "Ngọc Trâm & Lương Huy sánh bước tại Cung đình Huế",
     },
     {
-      src: "/assets/gallery-02.jpg",
+      src: "/assets/gallery-02.webp",
       alt: "Cô dâu Ngọc Trâm duyên dáng dưới vòm gạch cổ kính",
     },
     {
-      src: "/assets/gallery-03.jpg",
+      src: "/assets/gallery-03.webp",
       alt: "Cô dâu Ngọc Trâm bên chiếc ô giấy truyền thống",
     },
     {
-      src: "/assets/gallery-04.jpg",
+      src: "/assets/gallery-04.webp",
       alt: "Chú rể Lương Huy khôi ngô, tuấn tú",
     },
     {
-      src: "/assets/gallery-05.jpg",
+      src: "/assets/gallery-05.webp",
       alt: "Khoảnh khắc ngọt ngào của Ngọc Trâm & Lương Huy",
     },
     {
-      src: "/assets/gallery-06.jpg",
+      src: "/assets/gallery-06.webp",
       alt: "Đôi uyên ương cùng đoàn nghi trượng Cung đình",
     },
     {
-      src: "/assets/gallery-07.jpg",
+      src: "/assets/gallery-07.webp",
       alt: "Nụ cười rạng rỡ của cô dâu Ngọc Trâm",
     },
     {
-      src: "/assets/gallery-08.jpg",
+      src: "/assets/gallery-08.webp",
       alt: "Ánh mắt trao nhau ngập tràn yêu thương",
     },
     {
-      src: "/assets/gallery-09.jpg",
+      src: "/assets/gallery-09.webp",
       alt: "Nụ hôn sắt son trước cổng thành Ngọ Môn",
     },
   ],

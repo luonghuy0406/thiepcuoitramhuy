@@ -153,7 +153,7 @@ export default function CountdownSection() {
                 <span key={idx} ref={heartRef} className="relative h-10 grid place-items-center">
                   <span className="heart-ring" aria-hidden="true" />
                   <span data-r="pop" data-d="0.9" className="absolute -inset-y-1.5 inset-x-0">
-                    <Image src="/assets/hoatiet/tim.png" alt="" fill sizes="64px" className="object-contain" />
+                    <Image src="/assets/hoatiet/tim.webp" alt="" fill sizes="64px" className="object-contain" />
                   </span>
                   <span className="relative font-serif-luxury font-bold text-base lining-nums text-wedding-royalwine">{day}</span>
                 </span>

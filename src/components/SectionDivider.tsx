@@ -16,8 +16,8 @@ export default function SectionDivider({ variant = 1, className = "" }: SectionD
   useReveal(ref);
   const [src, ratio] =
     variant === 1
-      ? ["/assets/hoatiet/hoathiet_ngan.png", "aspect-[1178/212]"]
-      : ["/assets/hoatiet/hoatiet_ngan1.png", "aspect-[1294/193]"];
+      ? ["/assets/hoatiet/hoathiet_ngan.webp", "aspect-[1178/212]"]
+      : ["/assets/hoatiet/hoatiet_ngan1.webp", "aspect-[1294/193]"];
 
   return (
     <div ref={ref} aria-hidden="true" className={twMerge("w-full max-w-[500px] mx-auto pointer-events-none select-none", className)}>
