@@ -1,155 +1,122 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
+/** Tung một nắm cánh hoa từ điểm (x, y) trên màn hình */
+export const tossPetals = (x: number, y: number, n = 24) =>
+  window.dispatchEvent(new CustomEvent("petals", { detail: { x, y, n } }));
+
+/** Cánh hoa lụa rơi chậm trên toàn khung hình, vừa rơi vừa lật mặt; cánh xa nhỏ, mờ và chậm hơn cánh gần */
 export default function PetalsCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    const tones = [["#f3d3ce", "#dc9f9f"], ["#f8e2db", "#e6b4ae"], ["#edc3bf", "#cf8d90"]];
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let last = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    window.addEventListener("resize", handleResize);
+    resize();
+    // số cánh theo bề rộng: khoảng 16 trên điện thoại, tối đa 40 trên màn hình lớn
+    const count = Math.round(Math.min(40, 10 + w / 65));
+    const petals = Array.from({ length: count }, (_, i) => i / count).map((z) => ({
+      x: rnd(0, w), y: rnd(-h * 0.1, h), s: 6 + z * 10, vy: 14 + z * 20, a: 0.4 + z * 0.35, sway: rnd(14, 34), p: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-0.35, 0.35), t: tones[Math.floor(rnd(0, 3))],
+    }));
 
-    // Falling hearts & petals configuration
-    const itemsCount = 20;
-    const items: {
-      x: number;
-      y: number;
-      size: number;
-      speedX: number;
-      speedY: number;
-      rotation: number;
-      rotationSpeed: number;
-      swayOffset: number;
-      opacity: number;
-      color: string;
-      isHeart: boolean;
-    }[] = [];
-
-    // Soft, elegant romantic rose-ruby palette: clearly visible without being overly dark
-    const colors = [
-      "#c76271", // Gentle wine rose
-      "#efa0ad", // Soft ruby
-      "#cb5a6c", // Romantic rose
-      "#d96c7e", // Warm blush rose
-      "#e37d8f", // Delicate rose pink
-    ];
-
-    for (let i = 0; i < itemsCount; i++) {
-      items.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: 10 + Math.random() * 10,
-        speedX: (Math.random() - 0.5) * 0.8,
-        speedY: 0.6 + Math.random() * 1.1,
-        rotation: Math.random() * 360,
-        rotationSpeed: (Math.random() - 0.5) * 1.6,
-        swayOffset: Math.random() * Math.PI * 2,
-        opacity: 0.45 + Math.random() * 0.22,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        isHeart: Math.random() > 0.15, // 85% cute hearts, 15% soft petals
-      });
-    }
-
-    // Draw charming heart shape
-    const drawHeart = (
-      x: number,
-      y: number,
-      size: number,
-      rotation: number,
-      color: string,
-      alpha: number
-    ) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((rotation * Math.PI) / 180);
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      const s = size * 0.55;
-      // Top center cleft
-      ctx.moveTo(0, -s * 0.4);
-      // Left lobe curve
-      ctx.bezierCurveTo(-s * 0.85, -s * 1.25, -s * 1.6, -s * 0.2, 0, s * 1.25);
-      // Right lobe curve
-      ctx.bezierCurveTo(s * 1.6, -s * 0.2, s * 0.85, -s * 1.25, 0, -s * 0.4);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.restore();
-    };
-
-    // Draw delicate rose petal shape
-    const drawPetal = (
-      x: number,
-      y: number,
-      size: number,
-      rotation: number,
-      color: string,
-      alpha: number
-    ) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((rotation * Math.PI) / 180);
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(size / 2, -size / 2, size, 0, 0, size * 1.3);
-      ctx.bezierCurveTo(-size, 0, -size / 2, -size / 2, 0, 0);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        item.y += item.speedY;
-        item.x += item.speedX + Math.sin(item.y * 0.007 + item.swayOffset) * 0.7;
-        item.rotation += item.rotationSpeed;
-
-        if (item.y > height + 25) {
-          item.y = -25;
-          item.x = Math.random() * width;
-        }
-        if (item.x > width + 25) item.x = -25;
-        if (item.x < -25) item.x = width + 25;
-
-        if (item.isHeart) {
-          drawHeart(item.x, item.y, item.size, item.rotation, item.color, item.opacity);
-        } else {
-          drawPetal(item.x, item.y, item.size, item.rotation, item.color, item.opacity);
-        }
+    let burst: { x: number; y: number; vx: number; vy: number; s: number; r: number; p: number; life: number; t: string[] }[] = [];
+    const toss = (e: Event) => {
+      const { x, y, n } = (e as CustomEvent<{ x: number; y: number; n: number }>).detail;
+      for (let i = 0; i < n && burst.length < 90; i++) {
+        const a = rnd(0, 6.28);
+        const v = rnd(50, 330);
+        burst.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, s: rnd(6, 15), r: rnd(0, 6.28), p: rnd(0, 6.28), life: rnd(4, 6.5), t: tones[Math.floor(rnd(0, 3))] });
       }
+    };
+    window.addEventListener("petals", toss);
 
-      animationFrameId = requestAnimationFrame(render);
+    const petal = (x: number, y: number, s: number, r: number, p: number, alpha: number, t: string[]) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(r + Math.sin(p) * 0.5);
+      ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p * 0.9)), 1);
+      const g = ctx.createLinearGradient(0, -s, 0, s);
+      g.addColorStop(0, t[0]);
+      g.addColorStop(1, t[1]);
+      ctx.fillStyle = g;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(-s * 1.05, s * 0.25, -s * 0.75, -s, -s * 0.08, -s * 0.78);
+      ctx.bezierCurveTo(s * 0.6, -s * 1.1, s * 1.05, s * 0.2, 0, s);
+      ctx.fill();
+      ctx.restore();
     };
 
-    render();
-
+    let lastY = window.scrollY;
+    let wind = 0;
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+      // cuộn trang tạo gió: cánh gần bị cuốn theo nhiều hơn cánh xa
+      const moved = Math.max(-120, Math.min(120, window.scrollY - lastY));
+      lastY = window.scrollY;
+      wind += (moved - wind) * 0.12;
+      for (const f of petals) {
+        f.y += f.vy * dt - wind * f.a * 0.55;
+        f.p += dt * 0.55 + Math.abs(wind) * 0.004;
+        f.r += f.vr * dt + wind * 0.0025;
+        if (f.y > h + 30) {
+          f.y = -30;
+          f.x = rnd(0, w);
+        } else if (f.y < -40) {
+          f.y = h + 25;
+          f.x = rnd(0, w);
+        }
+        petal(f.x + Math.sin(f.p) * f.sway, f.y, f.s, f.r, f.p, f.a, f.t);
+      }
+      burst = burst.filter((b) => (b.life -= dt) > 0 && b.y < h + 40);
+      for (const b of burst) {
+        const drag = Math.exp(-dt * 1.5);
+        b.vx *= drag;
+        b.vy = b.vy * drag + 62 * dt;
+        b.p += dt * 1.1;
+        b.x += (b.vx + Math.sin(b.p) * 18) * dt;
+        b.y += b.vy * dt - wind * 0.4;
+        b.r += dt * 0.5;
+        petal(b.x, b.y, b.s, b.r, b.p, 0.85 * Math.min(1, b.life / 1.5), b.t);
+      }
+    };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(draw);
+    };
+    run();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", run);
     return () => {
-      window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("petals", toss);
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", run);
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-30 opacity-80"
-    />
-  );
+  return <canvas ref={ref} aria-hidden="true" className="fixed inset-0 w-full h-full pointer-events-none z-30" />;
 }

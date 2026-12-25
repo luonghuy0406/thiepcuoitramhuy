@@ -44,19 +44,20 @@ export default function AudioPlayer({ autoPlayTrigger }: AudioPlayerProps) {
   };
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-2 pointer-events-auto">
+    <div className="fixed top-3 right-3 z-50 flex items-center gap-2 pointer-events-auto">
       <audio
         ref={audioRef}
         src="/audio/wedding-music.mp3"
         loop
-        preload="auto"
+        preload="none"
       />
 
       <button
         type="button"
         onClick={togglePlay}
+        aria-label={isPlaying ? "Tắt nhạc" : "Bật nhạc"}
         title={isPlaying ? "Tạm dừng nhạc" : `Bật nhạc (${weddingData.music.title})`}
-        className={`w-10 h-10 rounded-full flex items-center justify-center motion-safe:transition-colors duration-200 shadow-md border border-wedding-softpink/60 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+        className={`w-11 h-11 rounded-full flex items-center justify-center motion-safe:transition-colors duration-200 shadow-soft border border-wedding-softpink active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
           isPlaying
             ? "bg-wedding-burgundy text-white motion-safe:scale-105"
             : "bg-white text-wedding-burgundy hover:bg-wedding-bg"

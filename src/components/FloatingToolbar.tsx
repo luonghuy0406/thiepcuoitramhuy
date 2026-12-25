@@ -15,6 +15,7 @@ export default function FloatingToolbar({
 }: FloatingToolbarProps) {
   const [likes, setLikes] = useState(1024);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const heartsPoolRef = useRef<HTMLDivElement>(null);
   const pendingLikesRef = useRef(0);
@@ -43,6 +44,29 @@ export default function FloatingToolbar({
     if (!isIOS && hasFullscreenSupport) {
       setCanFullscreen(true);
     }
+  }, []);
+
+  // Nút tim mờ đi trong lúc cuộn để không che chữ, dừng lại thì rõ trở lại
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const onScroll = () => {
+      setScrolling(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setScrolling(false), 450);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Nút toàn màn hình chỉ hiện ở đầu trang, để không che nội dung khi đọc
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < 160);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Lắng nghe trạng thái Toàn màn hình
@@ -178,11 +202,11 @@ export default function FloatingToolbar({
         },
         {
           x: randomX,
-          y: -180 - Math.random() * 80,
+          y: -220 - Math.random() * 90,
           scale: randomScale,
           rotation: randomRotate,
           autoAlpha: 0,
-          duration: 1.8,
+          duration: 3,
           ease: "power2.out",
           onComplete: () => {
             heart.remove();
@@ -205,7 +229,7 @@ export default function FloatingToolbar({
   };
 
   return (
-    <div className="fixed bottom-6 right-4 sm:right-6 z-40 flex flex-col items-center gap-2.5">
+    <div className="fixed bottom-5 right-3 sm:right-6 z-40 flex flex-col items-center gap-2.5">
       {/* Container for GSAP Floating Heart Particles */}
       <div
         ref={heartsPoolRef}
@@ -213,12 +237,12 @@ export default function FloatingToolbar({
       />
 
       {/* Nút bật/tắt toàn màn hình (chỉ hiển thị trên thiết bị hỗ trợ, ẩn trên iPhone/iOS) */}
-      {canFullscreen && (
+      {canFullscreen && atTop && (
         <button
           type="button"
           onClick={toggleFullScreen}
           title={isFullscreen ? "Thu nhỏ màn hình" : "Xem toàn màn hình (Ẩn thanh URL)"}
-          className="w-10 h-10 rounded-full bg-white text-wedding-royalwine border border-wedding-softpink/70 shadow-md flex items-center justify-center motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95 hover:bg-wedding-bg focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="fixed top-3 right-[64px] w-11 h-11 rounded-full bg-white text-wedding-royalwine border border-wedding-softpink shadow-soft flex items-center justify-center motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95 hover:bg-wedding-bg focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           aria-label="Chuyển chế độ toàn màn hình"
         >
           {isFullscreen ? (
@@ -230,20 +254,23 @@ export default function FloatingToolbar({
       )}
 
       {/* Heart Reaction with Badge */}
+      <div className={`transition-opacity duration-500 ${scrolling ? "opacity-35" : "opacity-100"}`}>
       <button
         type="button"
         ref={likeBtnRef}
         onClick={handleLike}
         title="Thả tim chúc phúc"
-        className="relative w-12 h-12 rounded-full bg-gradient-to-tr from-wedding-rose to-wedding-crimson hover:from-wedding-crimson hover:to-wedding-burgundy text-white shadow-md flex items-center justify-center motion-safe:transition-transform duration-200 motion-safe:hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-wedding-burgundy disabled:opacity-50 disabled:cursor-not-allowed group cursor-pointer"
+        aria-label={`Thả tim chúc phúc, đã có ${likes} lượt`}
+        className="relative w-12 h-12 rounded-full bg-white text-wedding-burgundy border border-wedding-softpink shadow-soft flex items-center justify-center motion-safe:transition-transform duration-300 active:scale-95 cursor-pointer"
       >
-        <Heart className="w-6 h-6 fill-current" />
+        <Heart className="w-[22px] h-[22px] fill-current" />
 
         {/* Counter Pill */}
-        <span className="absolute -top-1.5 -left-1.5 bg-wedding-burgundy text-[10px] text-white font-bold px-1.5 py-0.5 rounded-full shadow-xs scale-90">
+        <span className="absolute -top-1.5 -left-1.5 bg-wedding-burgundy text-[11px] leading-none text-white font-semibold px-1.5 py-1 rounded-full">
           {likes}
         </span>
       </button>
+      </div>
     </div>
   );
 }

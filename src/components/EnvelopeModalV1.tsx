@@ -209,7 +209,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
         </h2>
         <div className="flex items-center justify-center gap-2 mt-1.5 opacity-90">
           <span className="text-xs font-serif-luxury text-wedding-parchment drop-shadow-sm">
-            15 . 12 . 2026
+            17 . 04 . 2027
           </span>
         </div>
       </div>
@@ -288,7 +288,7 @@ export default function EnvelopeModalV1({ onStart, onReveal, onOpened }: Envelop
                   Save Our Date
                 </span>
                 <span className="font-serif-luxury text-xs text-white/95">
-                  15 . 12 . 2026
+                  17 . 04 . 2027
                 </span>
               </div>
             </div>

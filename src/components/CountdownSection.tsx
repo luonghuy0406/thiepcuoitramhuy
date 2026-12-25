@@ -2,11 +2,11 @@
 
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CalendarHeart } from "lucide-react";
 import { weddingData } from "@/data/wedding-data";
 import SectionDivider from "@/components/SectionDivider";
+import { useReveal } from "@/lib/useReveal";
+import { tossPetals } from "@/components/PetalsCanvas";
 import AddToCalendarModal from "@/components/AddToCalendarModal";
 import {
   addToCalendarByDevice,
@@ -31,13 +31,8 @@ const calculateTimeLeft = () => {
 };
 
 export default function CountdownSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const timerRef = useRef<HTMLDivElement>(null);
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  useReveal(sectionRef);
 
   // State mở popup/bottom sheet Lưu Ngày Cưới
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
@@ -51,11 +46,33 @@ export default function CountdownSection() {
   // Initialize countdown state immediately to avoid 00:00:00 flash
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft);
 
-  // Calendar cells for December 2026
+  // Khi trái tim ngày cưới hiện ra thì tung một nắm cánh hoa từ đó
+  const heartRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        timer = setTimeout(() => {
+          const r = heartRef.current?.getBoundingClientRect();
+          if (r) tossPetals(r.x + r.width / 2, r.y + r.height / 2, 22);
+        }, 1500);
+      },
+      { rootMargin: "0px 0px -15% 0px" }
+    );
+    if (heartRef.current) io.observe(heartRef.current);
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Các ô ngày trong tháng cưới
   const { calendarCells, eventDay } = useMemo(() => {
     const year = weddingData.event.year;
-    const month = weddingData.event.month; // 12
-    const day = weddingData.event.day; // 15
+    const month = weddingData.event.month;
+    const day = weddingData.event.day;
 
     const firstDay = new Date(year, month - 1, 1);
     const totalDays = new Date(year, month, 0).getDate();
@@ -75,185 +92,84 @@ export default function CountdownSection() {
   }, []);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Staggered entrance timeline
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 88%',
-            once: true,
-          },
-          defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
-        });
-        tl.from(badgeRef.current, { autoAlpha: 0, y: 12, duration: 0.6 });
-        tl.from(headingRef.current, { autoAlpha: 0, y: 16, duration: 0.7 }, '-=0.3');
-        tl.from(timerRef.current, { autoAlpha: 0, y: 10, scale: 0.97, duration: 0.65 }, '-=0.3');
-        tl.from(calendarRef.current, { autoAlpha: 0, y: 14, scale: 0.98, duration: 0.7, ease: 'power2.out' }, '-=0.35');
-        tl.from(ctaRef.current, { autoAlpha: 0, y: 10, scale: 0.96, duration: 0.6, ease: 'back.out(1.5)' }, '-=0.2');
-        // Gentle float on timer after entrance
-        tl.add(() => {
-          if (timerRef.current) {
-            gsap.to(timerRef.current, { y: -4, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-          }
-        });
-      });
-      return () => mm.revert();
-    }, sectionRef);
-
     // Guaranteed countdown interval update
     const interval = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
 
     return () => {
-      ctx.revert();
       clearInterval(interval);
     };
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      id="countdown-section"
-      className="min-h-[100dvh] w-full flex flex-col justify-evenly items-center px-3 sm:px-4 py-2 sm:py-3 snap-start relative z-10 text-center"
-    >
-      {/* 1. Top Section Divider - Trải dài sát hai mép viền */}
-      <SectionDivider variant={2} className="w-full my-0 px-0 flex-shrink-0" />
+    <section ref={sectionRef} id="countdown-section" className="w-full px-4 pt-12 pb-4 relative z-10 text-center">
+      <SectionDivider variant={2} className="mb-8" />
 
-      <div ref={containerRef} className="w-full max-w-[440px] sm:max-w-[460px] mx-auto text-center">
-        {/* Save The Date Crest Badge */}
-        <div ref={badgeRef} className="flex items-center justify-center gap-2.5 mb-1.5 text-wedding-burgundy">
-          <span className="h-[1px] w-6 sm:w-10 bg-wedding-burgundy/25" />
-          <span className="font-serif-luxury text-xs font-semibold">
-            Save The Date
-          </span>
-          <span className="h-[1px] w-6 sm:w-10 bg-wedding-burgundy/25" />
-        </div>
-
-        {/* Section Heading */}
-        <h3 ref={headingRef} className="font-serif-luxury font-bold text-xl sm:text-2xl text-wedding-burgundy mb-0.5">
+      <div className="w-full max-w-[460px] mx-auto">
+        <p data-r="write" className="font-script text-[34px] leading-tight text-wedding-rosedeep">Save The Date</p>
+        <h2 data-r="up" data-d="0.3" className="font-serif-luxury font-semibold text-[min(6.6vw,27px)] leading-tight whitespace-nowrap text-wedding-royalwine mt-1">
           Đếm Ngược Ngày Chung Đôi
-        </h3>
+        </h2>
 
-        <p className="font-serif-luxury italic text-xs sm:text-[13px] text-wedding-burgundy/80 mb-3">
-          Tháng {weddingData.event.month} · Năm {weddingData.event.year}
-        </p>
-
-        {/* 2. ĐỒNG HỒ ĐẾM NGƯỢC (COUNTDOWN TIMER) - Modern luxury glass tiles */}
-        <div ref={timerRef} className="grid grid-cols-4 gap-2 sm:gap-2.5 mb-3.5 sm:mb-4 max-w-sm sm:max-w-md mx-auto">
+        <div data-r="up" className="grid grid-cols-4 my-7 divide-x divide-wedding-softpink">
           {[
             { label: "Ngày", value: timeLeft.days },
             { label: "Giờ", value: timeLeft.hours },
             { label: "Phút", value: timeLeft.minutes },
             { label: "Giây", value: timeLeft.seconds },
-          ].map((item, index) => (
-            <div
-              key={index}
-              className="py-2 px-1 flex flex-col items-center justify-center rounded-2xl bg-white/50 border border-wedding-softpink/40 shadow-2xs motion-safe:transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <span
-                suppressHydrationWarning
-                className="text-2xl sm:text-3xl font-serif-luxury font-bold text-wedding-burgundy leading-tight select-none"
-              >
-                {String(item.value).padStart(2, "0")}
+          ].map((item) => (
+            <div key={item.label}>
+              <span className="block overflow-hidden h-[52px]">
+                {/* số mới trượt lên thay số cũ */}
+                <span
+                  key={item.value}
+                  suppressHydrationWarning
+                  className="tick block font-serif-luxury font-semibold text-[42px] leading-[52px] lining-nums tabular-nums text-wedding-burgundy"
+                >
+                  {String(item.value).padStart(2, "0")}
+                </span>
               </span>
-              <span className="text-[10px] sm:text-[11px] font-sans text-wedding-text/75 font-medium mt-0.5">
-                {item.label}
-              </span>
+              <span className="text-sm text-wedding-subtext">{item.label}</span>
             </div>
           ))}
         </div>
 
-        {/* 3. BẢNG LỊCH THÁNG 12 */}
-        <div className="rounded-2xl border border-wedding-burgundy/25 p-3.5 sm:p-4 mb-3.5 sm:mb-4 max-w-sm sm:max-w-md mx-auto bg-white/20">
-          {/* Calendar Month Header */}
-          <div className="flex items-center justify-between border-b border-wedding-burgundy/20 pb-1.5 mb-2 px-1">
-            <span className="font-serif-luxury text-xs sm:text-sm font-bold text-wedding-burgundy">
-              Tháng 12 · 2026
+        <div data-r="up" className="card px-4 pt-4 pb-5">
+          <div className="flex items-baseline justify-between border-b border-wedding-softpink pb-2.5 mb-2 px-1 font-serif-luxury lining-nums">
+            <span className="text-lg font-semibold text-wedding-royalwine">
+              Tháng {weddingData.event.month}, {weddingData.event.year}
             </span>
-            <span className="text-[11px] sm:text-xs font-serif-luxury italic text-wedding-burgundy/80">
-              Tức tháng 11 năm Bính Ngọ
-            </span>
+            <span className="text-sm italic text-wedding-subtext">11 tháng 3 âm lịch</span>
           </div>
-
-          {/* Weekday Columns (T2 -> CN) */}
-          <div className="grid grid-cols-7 gap-1 text-center mb-1">
-            {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((day, idx) => (
-              <div
-                key={idx}
-                className={`font-serif-luxury text-[10px] sm:text-[11px] font-semibold py-0.5 ${
-                  idx === 6 ? "text-wedding-crimson" : "text-wedding-burgundy"
-                }`}
-              >
-                {day}
-              </div>
+          <div className="grid grid-cols-7 text-center text-sm">
+            {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((d) => (
+              <span key={d} className={`py-1.5 font-semibold ${d === "CN" ? "text-wedding-crimson" : "text-wedding-subtext"}`}>
+                {d}
+              </span>
             ))}
-          </div>
-
-          {/* Calendar Days Grid */}
-          <div className="grid grid-cols-7 gap-1 text-center">
-            {calendarCells.map((day, idx) => {
-              if (day === null) {
-                return (
-                  <div
-                    key={`empty-${idx}`}
-                    className="w-7 h-7 sm:w-8 sm:h-8"
-                  />
-                );
-              }
-
-              const isWeddingDay = day === eventDay;
-
-              return (
-                <div
-                  key={`day-${day}`}
-                  className="flex items-center justify-center"
-                >
-                  {isWeddingDay ? (
-                    /* Day 15 marked with the 3D silk cushion heart (tim.png) */
-                    <div className="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center font-serif-luxury font-bold text-xs sm:text-sm text-white select-none animate-pulse">
-                      <Image
-                        src="/assets/hoatiet/tim.png"
-                        alt="Wedding Day"
-                        fill
-                        className="object-contain drop-shadow-xs scale-110"
-                      />
-                      <span className="relative z-10 drop-shadow-xs font-bold pt-0.5">
-                        {day}
-                      </span>
-                    </div>
-                  ) : (
-                    <div
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs font-sans transition-colors ${
-                        idx % 7 === 6
-                          ? "text-wedding-crimson font-semibold"
-                          : "text-wedding-ink"
-                      }`}
-                    >
-                      {day}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {calendarCells.map((day, idx) =>
+              day === eventDay ? (
+                <span key={idx} ref={heartRef} className="relative h-10 grid place-items-center">
+                  <span className="heart-ring" aria-hidden="true" />
+                  <span data-r="pop" data-d="0.9" className="absolute -inset-y-1.5 inset-x-0">
+                    <Image src="/assets/hoatiet/tim.webp" alt="" fill sizes="64px" className="object-contain" />
+                  </span>
+                  <span className="relative font-serif-luxury font-bold text-base lining-nums text-wedding-royalwine">{day}</span>
+                </span>
+              ) : (
+                <span key={idx} className={`h-10 grid place-items-center text-[15px] ${idx % 7 === 6 ? "text-wedding-crimson" : "text-wedding-text"}`}>
+                  {day}
+                </span>
+              )
+            )}
           </div>
         </div>
 
-        {/* 4. NÚT LƯU NGÀY CƯỚI / ADD TO CALENDAR */}
-        <div ref={ctaRef} className="flex justify-center pt-0.5">
-          <button
-            type="button"
-            onClick={handleAddToCalendar}
-            className="w-full sm:w-auto bg-wedding-royalwine hover:bg-wedding-darkred text-white text-sm font-serif-luxury font-bold py-2.5 sm:py-3 px-8 sm:px-10 rounded-full shadow-md flex items-center justify-center gap-2 motion-safe:transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-wedding-royalwine disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-          >
-            <CalendarHeart className="w-4 h-4 text-rose-200" />
-            <span>Lưu Ngày Cưới</span>
-          </button>
-        </div>
+        <button type="button" onClick={handleAddToCalendar} className="btn btn-satin mt-5 w-full">
+          <CalendarHeart className="w-[18px] h-[18px]" />
+          Lưu Ngày Cưới
+        </button>
       </div>
 
       {/* Popup / Bottom Sheet Lưu Ngày Cưới (Apple Calendar, Google Calendar, .ics) */}

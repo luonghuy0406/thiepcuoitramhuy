@@ -117,18 +117,18 @@ export const weddingData: WeddingData = {
     title: "Tiệc Mừng Lễ Vu Quy",
     subtitle: "WEDDING INVITATION",
     ceremonyType: "LỄ VU QUY",
-    dateISO: "2026-12-15T10:30:00+07:00",
-    dateDisplay: "15 Tháng 12 Năm 2026",
-    dayOfWeek: "Thứ Năm",
-    day: 15,
-    month: 12,
-    year: 2026,
+    dateISO: "2027-04-17T10:30:00+07:00",
+    dateDisplay: "17 Tháng 4 Năm 2027",
+    dayOfWeek: "Thứ Bảy",
+    day: 17,
+    month: 4,
+    year: 2027,
     time: "10:30",
-    lunarDate: "Ngày 17 Tháng 11 Năm Bính Ngọ",
-    lunarDateDisplay: "Tức ngày 17 tháng 11 năm Bính Ngọ",
-    venueName: "TRỐNG ĐỒNG PALACE",
-    venueAddress: "18A Lý Văn Phúc, P. Ô Chợ Dừa, TP. Hà Nội",
-    mapQuery: "Trống Đồng Palace, 18A Lý Văn Phúc, Đống Đa, Hà Nội",
+    lunarDate: "Ngày 11 Tháng 3 Năm Đinh Mùi",
+    lunarDateDisplay: "Tức ngày 11 tháng 3 năm Đinh Mùi",
+    venueName: "NHÀ HÀNG TIỆC CƯỚI TRẦU CAU 2",
+    venueAddress: "Đường Lê Lợi, Quy Nhơn, Gia Lai",
+    mapQuery: "Nhà hàng tiệc cưới Trầu Cau 2, Đường Lê Lợi, Quy Nhơn, Gia Lai",
   },
   timeline: [
     {
@@ -158,39 +158,39 @@ export const weddingData: WeddingData = {
   },
   gallery: [
     {
-      src: "/assets/gallery-01.jpg",
+      src: "/assets/gallery-01.webp",
       alt: "Ngọc Trâm & Lương Huy sánh bước tại Cung đình Huế",
     },
     {
-      src: "/assets/gallery-02.jpg",
+      src: "/assets/gallery-02.webp",
       alt: "Cô dâu Ngọc Trâm duyên dáng dưới vòm gạch cổ kính",
     },
     {
-      src: "/assets/gallery-03.jpg",
+      src: "/assets/gallery-03.webp",
       alt: "Cô dâu Ngọc Trâm bên chiếc ô giấy truyền thống",
     },
     {
-      src: "/assets/gallery-04.jpg",
+      src: "/assets/gallery-04.webp",
       alt: "Chú rể Lương Huy khôi ngô, tuấn tú",
     },
     {
-      src: "/assets/gallery-05.jpg",
+      src: "/assets/gallery-05.webp",
       alt: "Khoảnh khắc ngọt ngào của Ngọc Trâm & Lương Huy",
     },
     {
-      src: "/assets/gallery-06.jpg",
+      src: "/assets/gallery-06.webp",
       alt: "Đôi uyên ương cùng đoàn nghi trượng Cung đình",
     },
     {
-      src: "/assets/gallery-07.jpg",
+      src: "/assets/gallery-07.webp",
       alt: "Nụ cười rạng rỡ của cô dâu Ngọc Trâm",
     },
     {
-      src: "/assets/gallery-08.jpg",
+      src: "/assets/gallery-08.webp",
       alt: "Ánh mắt trao nhau ngập tràn yêu thương",
     },
     {
-      src: "/assets/gallery-09.jpg",
+      src: "/assets/gallery-09.webp",
       alt: "Nụ hôn sắt son trước cổng thành Ngọ Môn",
     },
   ],
@@ -301,7 +301,7 @@ export const weddingData: WeddingData = {
   guestNotes: [
     {
       title: "Bãi Đỗ Xe Tiện Lợi",
-      description: "Bãi đỗ xe ô tô và xe máy rộng rãi, miễn phí ngay tại sảnh The Artisan.",
+      description: "Bãi đỗ xe ô tô và xe máy rộng rãi, miễn phí ngay tại nhà hàng.",
       icon: "car",
     },
     {
