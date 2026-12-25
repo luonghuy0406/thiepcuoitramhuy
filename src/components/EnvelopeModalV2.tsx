@@ -2,7 +2,6 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
-import { useGuestName } from "@/lib/guest";
 
 interface EnvelopeModalProps {
   onStart?: () => void;
@@ -51,7 +50,6 @@ function createShader(gl: WebGLRenderingContext, type: number, source: string) {
 }
 
 export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: EnvelopeModalProps) {
-  const guest = useGuestName();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isRemoved, setIsRemoved] = useState(false);
 
@@ -78,8 +76,8 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     if (containerRef.current) {
       gsap.to(containerRef.current, {
         opacity: 0,
-        duration: 1,
-        ease: "power1.inOut",
+        duration: 1.3,
+        ease: "sine.inOut",
         onComplete: () => {
           setIsRemoved(true);
           onOpened();
@@ -91,6 +89,14 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     }
   };
 
+  // vòng vẽ luôn gọi bản mới nhất của hai hàm này
+  const finishRef = useRef(triggerFadeOut);
+  const onRevealRef = useRef(onReveal);
+  useEffect(() => {
+    finishRef.current = triggerFadeOut;
+    onRevealRef.current = onReveal;
+  });
+
   const handleOpen = () => {
     if (isPlaying) {
       // Tap again to fast skip
@@ -101,34 +107,11 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
     setIsPlaying(true);
     onStart?.();
 
-    // 1. Fade out the text prompt smoothly
-    if (captionRef.current) {
-      gsap.to(captionRef.current, {
-        opacity: 0,
-        y: -10,
-        duration: 0.8,
-        ease: "power2.out",
-      });
-    }
-
-    // 2. Fade out poster placeholder immediately so canvas video alpha is clean
-    if (posterRef.current) {
-      gsap.to(posterRef.current, {
-        opacity: 0,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-    }
-
-    // 3. Fade out dark backdrop smoothly as the doors begin to swing open
-    if (backdropRef.current) {
-      gsap.to(backdropRef.current, {
-        opacity: 0,
-        duration: 0.8,
-        delay: 2,
-        ease: "power2.out",
-      });
-    }
+    // Dòng chữ tan đi, rồi nơ mới rơi
+    gsap.to(captionRef.current, { opacity: 0, y: 8, duration: 0.7, ease: "power1.out" });
+    gsap.to(posterRef.current, { opacity: 0, duration: 0.4, ease: "power1.out" });
+    // Nền ngà phía sau tan khi hai cánh bắt đầu hé
+    gsap.to(backdropRef.current, { opacity: 0, duration: 1.1, delay: 1.9, ease: "sine.inOut" });
 
     // 4. Play the gatefold opening video
     const video = videoRef.current;
@@ -194,91 +177,62 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
 
     const aspect = 608 / 1080; // Single frame aspect ratio
 
-    const render = () => {
-      if (isSkippedRef.current) return;
-
+    // Cao vừa khít màn hình; chỉ tính lại khi đổi cỡ
+    const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.round(canvas.clientWidth * dpr);
-      const height = Math.round(canvas.clientHeight * dpr);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      const scaleX = aspect / ((canvas.clientWidth || 1) / (canvas.clientHeight || 1));
+      gl.uniform2f(uScaleLoc, scaleX, 1);
+      gl.uniform2f(uOffsetLoc, (1 - scaleX) / 2, 0);
+      paint();
+    };
 
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
+    const paint = () => {
+      if (video.readyState < 2 || !video.videoWidth) return;
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      } catch {
+        return; // Safari đôi khi chưa kịp đưa khung hình, chờ khung sau
       }
-
-      // Upload video texture when ready
-      if (video.readyState >= 2 && video.videoWidth > 0) {
-        try {
-          gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGBA,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            video
-          );
-        } catch {
-          // Ignore occasional safari frame upload glitch
-        }
-      }
-
-      // Cao vừa khít màn hình; máy dọc thì phủ kín, không hở dải trên dưới
-      const cW = canvas.clientWidth || 1;
-      const cH = canvas.clientHeight || 1;
-      const screenAspect = cW / cH;
-
-      let scaleX = 1;
-      const scaleY = 1;
-      let offsetX = 0;
-      const offsetY = 0;
-
-      scaleX = aspect / screenAspect;
-      offsetX = (1 - scaleX) / 2;
-
-      gl.uniform2f(uScaleLoc, scaleX, scaleY);
-      gl.uniform2f(uOffsetLoc, offsetX, offsetY);
-
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      animationFrameIdRef.current = requestAnimationFrame(render);
     };
 
-    // Render initial frame once video metadata / first frame is ready
-    const handleLoadedData = () => {
-      render();
-    };
-
-    video.addEventListener("loadeddata", handleLoadedData);
-    video.addEventListener("canplay", handleLoadedData);
-
-    // When video doors open to wide view (khoảng 2.7s) và khi mở hết (4.3s)
-    const handleTimeUpdate = () => {
-      // Khi 2 cánh cửa đã mở rộng rõ ràng (2.7s), kích hoạt hiệu ứng chữ xuất hiện khoan thai
-      if (video.currentTime >= 2.7 && !hasRevealedRef.current) {
+    // Một vòng vẽ duy nhất, chỉ chạy khi video đang phát và chỉ vẽ khi có khung hình mới
+    let lastTime = -1;
+    const loop = () => {
+      animationFrameIdRef.current = requestAnimationFrame(loop);
+      const t = video.currentTime;
+      if (t === lastTime) return;
+      lastTime = t;
+      paint();
+      if (t >= 2.7 && !hasRevealedRef.current) {
         hasRevealedRef.current = true;
-        onReveal?.();
+        onRevealRef.current?.();
       }
-
-      if (video.currentTime >= 4.3 || video.ended) {
-        triggerFadeOut();
-      }
+      if (t >= 4.3) finishRef.current();
     };
+    const start = () => {
+      cancelAnimationFrame(animationFrameIdRef.current);
+      animationFrameIdRef.current = requestAnimationFrame(loop);
+    };
+    const end = () => finishRef.current();
 
-    video.addEventListener("timeupdate", handleTimeUpdate);
-    video.addEventListener("ended", triggerFadeOut);
-
-    // Initial render attempt
-    render();
+    fit();
+    video.addEventListener("loadeddata", paint);
+    video.addEventListener("playing", start);
+    video.addEventListener("ended", end);
+    window.addEventListener("resize", fit);
 
     return () => {
       cancelAnimationFrame(animationFrameIdRef.current);
-      video.removeEventListener("loadeddata", handleLoadedData);
-      video.removeEventListener("canplay", handleLoadedData);
-      video.removeEventListener("timeupdate", handleTimeUpdate);
-      video.removeEventListener("ended", triggerFadeOut);
+      video.removeEventListener("loadeddata", paint);
+      video.removeEventListener("playing", start);
+      video.removeEventListener("ended", end);
+      window.removeEventListener("resize", fit);
       gl.deleteTexture(texture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
@@ -346,14 +300,7 @@ export default function EnvelopeModalV2({ onStart, onReveal, onOpened }: Envelop
         ref={captionRef}
         className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center"
       >
-        <div className="absolute inset-x-6 bottom-[calc(6%+env(safe-area-inset-bottom))] flex flex-col items-center gap-4">
-          {guest && (
-            <p className="bg-wedding-parchment/90 rounded-full px-5 py-1.5 font-serif-luxury text-[15px] text-wedding-text">
-              Thân gửi <b className="text-wedding-royalwine">{guest}</b>
-            </p>
-          )}
-          <button type="button" className="btn btn-satin pointer-events-auto">Chạm để mở thiệp</button>
-        </div>
+        <button type="button" className="open-hint pointer-events-auto">Chạm để mở thiệp</button>
       </div>
     </div>
   );

@@ -89,6 +89,21 @@ a:focus-visible {
   background: rgb(255 252 247 / 0.6);
 }
 
+/* Dòng chữ mời mở thiệp; quầng sáng ngà giúp chữ rõ trên khe giữa hai cánh */
+.open-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(5% + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 14px 32px;
+  white-space: nowrap;
+  font-family: var(--font-playfair), serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: #743039;
+  background: radial-gradient(closest-side, rgb(238 230 220 / 0.96) 45%, rgb(238 230 220 / 0));
+}
+
 .arch-frame {
   position: relative;
   padding: 8px;
@@ -154,6 +169,9 @@ a:focus-visible {
     bottom: 14%;
     clip-path: inset(-30% calc(100% - 110% * var(--k)) -40% -6%);
   }
+  .open-hint {
+    animation: invite 3.6s ease-in-out infinite;
+  }
   .btn-satin::after {
     animation: sheen 7s ease-in-out infinite;
   }
@@ -181,6 +199,11 @@ a:focus-visible {
     .photo:hover img {
       transform: scale(1.04);
     }
+  }
+}
+@keyframes invite {
+  50% {
+    opacity: 0.6;
   }
 }
 @keyframes sheen {

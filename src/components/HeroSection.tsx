@@ -25,7 +25,7 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const gap = (n: number) => `calc(${n}% * (1 - var(--k)))`;
       gsap.set(archRef.current, { "--k": 0, clipPath: `inset(${gap(16)} ${gap(17)} 0% ${gap(17)} round 250px 250px 0px 0px)`, autoAlpha: 0 });
-      gsap.set(zoomRef.current, { scale: 1.22 });
+      gsap.set(zoomRef.current, { scale: 1.12 });
       if (!isOpeningTriggered) return;
       gsap.to(archRef.current, { autoAlpha: 1, duration: 1.2, ease: "power1.out" });
       gsap.to(archRef.current, { "--k": 1, duration: 2.8, ease: "power3.inOut", clearProps: "clipPath" });
@@ -41,8 +41,8 @@ export default function HeroSection({ isOpeningTriggered = true }: HeroSectionPr
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         stageRef.current,
-        { scale: 1, rotationX: 0, transformPerspective: 1100, transformOrigin: "50% 100%" },
-        { scale: 0.82, rotationX: 10, ease: "none", scrollTrigger: { trigger: sectionRef.current, start: "35% top", end: "bottom top", scrub: 1 } }
+        { scale: 1, transformOrigin: "50% 100%" },
+        { scale: 0.93, ease: "none", scrollTrigger: { trigger: sectionRef.current, start: "35% top", end: "bottom top", scrub: 1 } }
       );
     });
     return () => mm.revert();
