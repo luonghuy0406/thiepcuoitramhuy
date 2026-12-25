@@ -17,6 +17,23 @@ export default function PetalsCanvas() {
 
     const tones = [["#f3d3ce", "#dc9f9f"], ["#f8e2db", "#e6b4ae"], ["#edc3bf", "#cf8d90"]];
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const sprites = tones.map(([top, bottom]) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 80;
+      const g = c.getContext("2d")!;
+      const s = 34;
+      g.translate(40, 40);
+      const fill = g.createLinearGradient(0, -s, 0, s);
+      fill.addColorStop(0, top);
+      fill.addColorStop(1, bottom);
+      g.fillStyle = fill;
+      g.moveTo(0, s);
+      g.bezierCurveTo(-s * 1.05, s * 0.25, -s * 0.75, -s, -s * 0.08, -s * 0.78);
+      g.bezierCurveTo(s * 0.6, -s * 1.1, s * 1.05, s * 0.2, 0, s);
+      g.fill();
+      return c;
+    });
+    const tone = () => sprites[Math.floor(rnd(0, 3))];
     let w = 0;
     let h = 0;
     let raf = 0;
@@ -33,35 +50,28 @@ export default function PetalsCanvas() {
     // số cánh theo bề rộng: khoảng 16 trên điện thoại, tối đa 40 trên màn hình lớn
     const count = Math.round(Math.min(40, 10 + w / 65));
     const petals = Array.from({ length: count }, (_, i) => i / count).map((z) => ({
-      x: rnd(0, w), y: rnd(-h * 0.1, h), s: 6 + z * 10, vy: 14 + z * 20, a: 0.4 + z * 0.35, sway: rnd(14, 34), p: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-0.35, 0.35), t: tones[Math.floor(rnd(0, 3))],
+      x: rnd(0, w), y: rnd(-h * 0.1, h), s: 6 + z * 10, vy: 14 + z * 20, a: 0.4 + z * 0.35, sway: rnd(14, 34), p: rnd(0, 6.28), r: rnd(0, 6.28), vr: rnd(-0.35, 0.35), t: tone(),
     }));
 
-    let burst: { x: number; y: number; vx: number; vy: number; s: number; r: number; p: number; life: number; t: string[] }[] = [];
+    let burst: { x: number; y: number; vx: number; vy: number; s: number; r: number; p: number; life: number; t: HTMLCanvasElement }[] = [];
     const toss = (e: Event) => {
       const { x, y, n } = (e as CustomEvent<{ x: number; y: number; n: number }>).detail;
       for (let i = 0; i < n && burst.length < 90; i++) {
         const a = rnd(0, 6.28);
-        const v = rnd(50, 330);
-        burst.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, s: rnd(6, 15), r: rnd(0, 6.28), p: rnd(0, 6.28), life: rnd(4, 6.5), t: tones[Math.floor(rnd(0, 3))] });
+        const v = rnd(40, 250);
+        burst.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, s: rnd(6, 15), r: rnd(0, 6.28), p: rnd(0, 6.28), life: rnd(4, 6.5), t: tone() });
       }
     };
     window.addEventListener("petals", toss);
 
-    const petal = (x: number, y: number, s: number, r: number, p: number, alpha: number, t: string[]) => {
+    const petal = (x: number, y: number, s: number, r: number, p: number, alpha: number, t: HTMLCanvasElement) => {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(r + Math.sin(p) * 0.5);
       ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(p * 0.9)), 1);
-      const g = ctx.createLinearGradient(0, -s, 0, s);
-      g.addColorStop(0, t[0]);
-      g.addColorStop(1, t[1]);
-      ctx.fillStyle = g;
       ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.moveTo(0, s);
-      ctx.bezierCurveTo(-s * 1.05, s * 0.25, -s * 0.75, -s, -s * 0.08, -s * 0.78);
-      ctx.bezierCurveTo(s * 0.6, -s * 1.1, s * 1.05, s * 0.2, 0, s);
-      ctx.fill();
+      const d = s * 1.176; // 40/34: nửa cạnh ảnh vẽ sẵn
+      ctx.drawImage(t, -d, -d, d * 2, d * 2);
       ctx.restore();
     };
 

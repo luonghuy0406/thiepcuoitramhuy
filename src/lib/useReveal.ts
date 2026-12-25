@@ -18,27 +18,27 @@ const cut = (t: number, x1: number, b: number, x2: number, round = "") => {
 };
 // Khung cắt tính theo biến --k (0 kín, 1 mở hết), nên trình duyệt nào cũng mở đều hai bên
 const FROM: Record<string, [gsap.TweenVars, gsap.TweenVars]> = {
-  up: [{ y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5, ease: "power3.out" }],
+  up: [{ y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.6, ease: "power2.out" }],
   write: [
     { "--k": 0, clipPath: "inset(-30% calc(100% - 110% * var(--k)) -40% -6%)" },
     { "--k": 1, duration: 2.4, ease: "power1.inOut" },
   ],
   draw: [{ "--k": 0, clipPath: cut(0, 50, 0, 50), autoAlpha: 0 }, { "--k": 1, autoAlpha: 1, duration: 2.2, ease: "power2.inOut" }],
   photo: [
-    { "--k": 0, clipPath: cut(14, 9, 14, 9, " round 24px"), y: 46, autoAlpha: 0 },
-    { "--k": 1, y: 0, autoAlpha: 1, duration: 2, ease: "power3.out" },
+    { "--k": 0, clipPath: cut(5, 4, 5, 4, " round 24px"), y: 22, autoAlpha: 0 },
+    { "--k": 1, y: 0, autoAlpha: 1, duration: 2.1, ease: "power2.out" },
   ],
   trace: [{ "--k": 0, clipPath: "inset(calc(100% * (1 - var(--k))) -2px -2px -2px)" }, { "--k": 1, duration: 3, ease: "power2.inOut" }],
   // ảnh lấy liền được thả xuống bàn, xoay về đúng chỗ
   dealL: [
-    { x: -130, y: 150, rotation: -34, rotationY: 55, transformPerspective: 900, autoAlpha: 0 },
-    { x: 0, y: 0, rotation: 0, rotationY: 0, autoAlpha: 1, duration: 2.1, ease: "power3.out" },
+    { x: -36, y: 44, rotation: -9, autoAlpha: 0 },
+    { x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: 2.2, ease: "power2.out" },
   ],
   dealR: [
-    { x: 130, y: 190, rotation: 34, rotationY: -55, transformPerspective: 900, autoAlpha: 0 },
-    { x: 0, y: 0, rotation: 0, rotationY: 0, autoAlpha: 1, duration: 2.1, ease: "power3.out" },
+    { x: 36, y: 54, rotation: 9, autoAlpha: 0 },
+    { x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: 2.2, ease: "power2.out" },
   ],
-  pop: [{ scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: "back.out(1.5)" }],
+  pop: [{ scale: 0.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.6, ease: "power2.out" }],
 };
 
 export function useReveal(root: RefObject<HTMLElement | null>, ready = true) {

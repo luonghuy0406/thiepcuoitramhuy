@@ -15,7 +15,7 @@ const CORNERS = [
   "-bottom-2 -right-2 rotate-180",
 ];
 
-const parent = (name: string, prefix: "Ông" | "Bà") => `${prefix} ${name.replace(/^(Ông|Bà)[:.]?\s*/i, "").trim()}`;
+const bare = (name: string) => name.replace(/^(Ông|Bà)[:.]?\s*/i, "").trim();
 
 export default function FormalInvitationSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -46,14 +46,19 @@ export default function FormalInvitationSection() {
           <p className="font-serif-luxury text-[15px] text-wedding-subtext mt-1">đến chung vui cùng gia đình chúng tôi</p>
         </div>
 
-        <div data-r="up" className="grid grid-cols-[1fr_1px_1fr] gap-1.5 -mx-2.5 sm:mx-0 my-7 text-[clamp(12px,3.4vw,15px)] tracking-[-0.01em] whitespace-nowrap leading-relaxed text-wedding-text">
+        <div data-r="up" className="grid grid-cols-[auto_1px_auto] justify-center gap-[min(3.8vw,24px)] -mx-2.5 sm:mx-0 my-7 text-[clamp(12px,3.4vw,15px)] tracking-[-0.01em] whitespace-nowrap leading-relaxed text-wedding-text">
           {([["Nhà Gái", bride], ["Nhà Trai", groom]] as const).map(([label, p], i) => (
             <React.Fragment key={label}>
               {i === 1 && <span className="bg-wedding-softpink" />}
-              <div>
-                <h3 className="font-serif-luxury font-semibold text-base text-wedding-burgundy mb-1">{label}</h3>
-                <p>{parent(p.fatherName, "Ông")}</p>
-                <p>{parent(p.motherName, "Bà")}</p>
+              {/* hai khối cách đều vạch giữa, chữ canh trái: Ông/Bà một cột, họ tên một cột */}
+              <div className="family text-left">
+                <h3 className="font-serif-luxury font-semibold text-[17px] text-wedding-burgundy mb-1.5">{label}</h3>
+                <p className="grid grid-cols-[auto_auto] justify-start gap-x-[0.4em] gap-y-0.5">
+                  <span className="text-wedding-subtext">Ông</span>
+                  <span>{bare(p.fatherName)}</span>
+                  <span className="text-wedding-subtext">Bà</span>
+                  <span>{bare(p.motherName)}</span>
+                </p>
               </div>
             </React.Fragment>
           ))}

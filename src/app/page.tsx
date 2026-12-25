@@ -20,7 +20,7 @@ export default function Home() {
   const [openingStarted, setOpeningStarted] = useState(false);
   const [musicTriggered, setMusicTriggered] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   const autoScrollActiveRef = useRef(false);
   const rafIdRef = useRef<number | null>(null);
@@ -80,18 +80,16 @@ export default function Home() {
     }
   }, [envelopeOpened]);
 
-  // Track scroll progress for subtle rose-gold reading progress bar
+  // Thanh tiến độ: ghi thẳng vào thẻ, không dựng lại cả trang mỗi lần cuộn
   useEffect(() => {
-    const handleScroll = () => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
-        setScrollProgress(Math.min(window.scrollY / maxScroll, 1));
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${self.progress})`;
+      },
+    });
+    return () => st.kill();
   }, []);
 
   // Stop auto-scroll and remove user interaction listeners
@@ -208,36 +206,17 @@ export default function Home() {
     // Kích hoạt toàn màn hình khi người dùng chạm mở thiệp (hỗ trợ Android Chrome, Samsung Internet, Desktop)
     requestFullScreen();
 
-    // Thiệp cưới bên trong dần phóng to vừa khít khung hình khi 2 cánh cửa mở ra
-    const content = document.getElementById("wedding-content");
-    if (content) {
-      gsap.fromTo(
-        content,
-        { scale: 0.94, opacity: 0.4, transformOrigin: "top center" },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 3,
-          delay: 2,
-          ease: "power2.out",
-        }
-      );
-    }
   };
 
   const handleReveal = () => {
     // Kích hoạt hiệu ứng xuất hiện chữ đúng thời điểm cánh cửa phong bì mở ra và bắt đầu mờ đi
     setOpeningStarted(true);
-    tossPetals(window.innerWidth / 2, window.innerHeight * 0.45, 46);
+    tossPetals(window.innerWidth / 2, window.innerHeight * 0.45, 26);
   };
 
   const handleOpened = () => {
     setEnvelopeOpened(true);
     setOpeningStarted(true);
-    const content = document.getElementById("wedding-content");
-    if (content) {
-      gsap.set(content, { scale: 1, opacity: 1, clearProps: "transform" });
-    }
     // Reset to top cleanly
     window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -265,8 +244,9 @@ export default function Home() {
       {/* Rose-Gold Scroll Progress Indicator at Top */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none">
         <div
+          ref={progressRef}
           className="h-full w-full bg-gradient-to-r from-wedding-softpink via-wedding-rose to-wedding-burgundy origin-left"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          style={{ transform: "scaleX(0)" }}
         />
       </div>
 
